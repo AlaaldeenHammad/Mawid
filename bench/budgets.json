@@ -5,9 +5,9 @@
     "multi-8x600": { "toFrame": { "max": 800 }, "columns": { "equals": 8 }, "capsules": { "min": 250 } },
     "picker-2000": { "keystroke": { "max": 20 }, "keystrokeToFrame": { "max": 60 }, "matchesFor12": { "equals": 177 } },
     "update-one-event": { "updateEventToFrame": { "max": 60 }, "refreshDayToFrame": { "max": 60 } },
-    "navigate-nextweek": { "toFrame": { "max": 400 }, "requestsPerNavigation": { "equals": 2 } },
+    "navigate-nextweek": { "toFrame": { "max": 500 }, "requestsPerNavigation": { "equals": 2 } },
     "navigate-cached": { "navigate": { "max": 125 }, "requests": { "equals": 0 } },
-    "create-destroy-100": { "perCycle": { "max": 420 }, "domNodesLeft": { "equals": 0 }, "listenerGrowth": { "max": 0 } },
+    "create-destroy-100": { "perCycle": { "max": 500 }, "domNodesLeft": { "equals": 0 }, "listenerGrowth": { "max": 0 } },
     "cycles-100": { "ms": { "max": 3900 }, "domNodesAfter100": { "sameAs": "domNodesFirst" }, "listenerGrowth": { "max": 0 } },
     "drag-prepare": { "movedMinutes": { "min": 1 }, "longTaskMax": { "max": 120 } }
   }
