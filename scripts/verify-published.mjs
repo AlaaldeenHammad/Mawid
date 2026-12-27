@@ -21,7 +21,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
@@ -30,7 +30,7 @@ const NAME = '@alaaldeen.hammad/mawid';
 const version = process.argv[2] || JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
 const FILES = ['dist/mawid.esm.js', 'dist/mawid.esm.min.js', 'dist/mawid.cjs', 'dist/mawid.umd.js', 'dist/mawid.umd.min.js', 'dist/mawid.css', 'dist/mawid.min.css', 'dist/themes/classic-card.min.css'];
 const sha = (/** @type {Buffer|Uint8Array} */ b) => createHash('sha256').update(b).digest('hex');
-const FROM = process.env.MAWID_VERIFY_FROM;
+const FROM = process.env.MAWID_VERIFY_FROM && resolve(process.env.MAWID_VERIFY_FROM);   // npm reads a bare a/b.tgz as a GitHub repository
 const local = Object.fromEntries(FILES.map(f => [f, sha(readFileSync(join(root, f)))]));
 const sleep = (/** @type {number} */ ms) => new Promise(r => setTimeout(r, ms));
 
