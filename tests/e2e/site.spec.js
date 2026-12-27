@@ -118,6 +118,7 @@ test('playground: a demo link opens that demo; a damaged link falls back', async
 
 test('playground: the preview is sandboxed', async ({ page }) => {
   await page.goto(`${BASE}playground.html`);
+  await expect(page.locator('.cm-content')).toBeVisible();   // VitePress sets the page title while it starts; the editor comes after
   await page.evaluate(() => { localStorage.setItem('mawid-site-secret', 'kept'); document.title = 'Untouched'; });
   await typeCode(page, [
     "try { parent.document.title = 'Changed'; console.log('parent reached'); } catch (e) { console.log('parent blocked'); }",

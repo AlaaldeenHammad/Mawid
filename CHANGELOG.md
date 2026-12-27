@@ -4,7 +4,7 @@ All notable changes to Mawid. Format: [Keep a Changelog](https://keepachangelog.
 
 ## [Unreleased]
 
-## [0.10.0] - 2026-12-23
+## [0.10.0] - 2026-12-27
 
 The first public release, on npm with provenance (`@alaaldeen.hammad/mawid`). Mawid stays below 1.0 until a production pilot has run (`ROADMAP.md`): a minor version can still break things, and every break is listed here.
 
