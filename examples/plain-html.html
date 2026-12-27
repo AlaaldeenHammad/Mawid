@@ -1,0 +1,92 @@
+<!doctype html>
+<!--
+  Mawid: plain HTML example (no build step, no framework).
+  Open it through any web server (ES modules don't load from file://).
+  Synthetic data only. The controls above the calendar belong to this page; Mawid also has its
+  own toolbar, mini calendar and clinic panel (see index.html).
+  @author Alaaldeen Hammad · @copyright 2026 Alaaldeen Hammad · @license Apache-2.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mawid: plain HTML example</title>
+<link rel="stylesheet" href="../src/styles/mawid.css">
+<link rel="stylesheet" href="../src/styles/capsules/base.css">
+<link rel="stylesheet" href="../src/styles/capsules/ticket-stub.css">
+<link rel="stylesheet" href="../src/styles/capsules/classic-card.css">
+<link rel="stylesheet" href="../src/styles/capsules/transit-line.css">
+<link rel="stylesheet" href="../src/styles/capsules/patient-coin.css">
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { display: flex; flex-direction: column; font: 14px system-ui, sans-serif; background: #F7F9FA; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #E3E9EC; background: #fff; }
+  .bar label { display: inline-flex; gap: 6px; align-items: center; color: #4C5D65; }
+  .bar button, .bar select { font: inherit; padding: 4px 10px; border: 1px solid #C9D3D8; border-radius: 8px; background: #fff; }
+  #title { font-weight: 600; margin-inline-start: 8px; }
+  #cal { flex: 1; min-height: 0; margin: 16px 16px 8px; border: 1px solid #E3E9EC; border-radius: 18px; overflow: hidden; }
+  #log { margin: 0 16px 12px; min-height: 1.4em; color: #4C5D65; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button id="prev" aria-label="Previous">‹</button><button id="today">Today</button><button id="next" aria-label="Next">›</button>
+  <span id="title"></span>
+  <label>View <select id="view"><option value="day">Day</option><option value="workweek" selected>Work week</option><option value="week">Week</option></select></label>
+  <label>Mode <select id="mode"><option value="single">Single clinic</option><option value="multi">Multi-clinic</option></select></label>
+  <label>Capsule <select id="capsule"><option>ticket-stub</option><option>classic-card</option><option>transit-line</option><option>patient-coin</option></select></label>
+  <label>Language <select id="locale"><option value="en">English</option><option value="ar">العربية</option></select></label>
+  <label>Theme <select id="theme"><option>light</option><option>dark</option></select></label>
+  <label>Hijri <select id="hijri"><option value="off">Off</option><option value="secondary">Under date</option><option value="primary">Main</option></select></label>
+  <label>Now <select id="now"><option value="veil">Past veil</option><option value="line">Line</option></select></label>
+  <label>Click <select id="click"><option value="menu">Opens the menu (app)</option><option value="card">Pins the card</option></select></label>
+  <label><input type="checkbox" id="resize"> Resize</label>
+</div>
+<div id="cal"></div>
+<output id="log" aria-live="off"></output>
+<script type="module">
+  import { create } from '../src/index.js';
+  import { demo } from './demo-data.js';
+
+  const { resources, provider } = demo({ resources: 6, events: 900 });
+  const cal = create('#cal', {
+    label: 'Appointments', resources, provider, enableMultiMode: true,
+    firstHour: 7, lastHour: 17, slotHeight: 34, workDays: [0, 1, 2, 3, 4], dev: true
+  });
+  window.cal = cal;   // for poking around in the console
+
+  const $ = id => document.getElementById(id);
+  const title = () => { $('title').textContent = `${cal.range.days[0]} … ${cal.range.days.at(-1)} · ${cal.resources.get(cal.resources.active).name}`; };
+  ['dateChange', 'viewChange', 'modeChange', 'resourceChange'].forEach(n => cal.on(n, title)); title();
+  $('prev').onclick = () => cal.prev();
+  $('next').onclick = () => cal.next();
+  $('today').onclick = () => cal.today();
+  $('view').onchange = e => cal.setView(e.target.value);
+  $('mode').onchange = e => cal.setMode(e.target.value);
+  $('capsule').onchange = e => cal.set({ capsuleTheme: e.target.value });
+  $('locale').onchange = e => cal.set({ locale: e.target.value });
+  $('theme').onchange = e => { cal.set({ theme: e.target.value }); document.body.style.background = e.target.value === 'dark' ? '#0E161A' : '#F7F9FA'; };
+  $('hijri').onchange = e => cal.set({ hijri: e.target.value === 'off' ? false : e.target.value });
+  $('now').onchange = e => cal.set({ nowStyle: e.target.value });
+  $('click').onchange = e => cal.set({ menuOnClick: e.target.value === 'menu' });
+  $('resize').onchange = e => cal.set({ drag: { ...cal.get('drag'), resize: e.target.checked } });
+
+  // the host side (Phase 3): this page books at once and logs what the scheduler asks for.
+  // A real host opens its own booking form here.
+  const log = t => { $('log').textContent = new Date().toLocaleTimeString() + '  ' + t; };
+  cal.on('createRequest', ctx => {
+    log(`createRequest ${ctx.resourceId} ${ctx.start} → ${ctx.end}${ctx.overbook ? ' (overbook)' : ''}`);
+    cal.events.add({ resourceId: ctx.resourceId, start: ctx.start, end: ctx.end, title: 'New patient', status: ctx.overbook ? 'overbook' : 'scheduled' })
+      .catch(() => {}).finally(() => ctx.close());
+  });
+  cal.on('editRequest', ev => log(`editRequest ${ev.id} ${ev.title}`));
+  cal.on('eventMove', ev => log(`saved: ${ev.title} now ${ev.start}`));
+  cal.on('refused', r => log(`refused (${r.action}): ${r.message}`));
+  cal.on('menuClick', (id, ctx) => log(`menu: ${id}`));
+  cal.set({ quickActions: ev => [
+    { id: 'edit', label: 'Edit', icon: 'edit', run: () => log('quick action: edit ' + ev.title) },
+    { id: 'cancel', label: 'Delete', icon: 'cancel', danger: true, run: () => cal.events.remove(ev.id) }
+  ] });
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+bench/results/*.json
+!bench/results/.gitkeep
+.vite/
+coverage/
+types/
+.history/
+site/node_modules/
+site/dist/
+site/public/
+site/.cache/
+.angular/

@@ -1,0 +1,7 @@
+/* Mawid framework examples: the page (not Mawid). @author Alaaldeen Hammad · @copyright 2026 Alaaldeen Hammad · @license Apache-2.0 */
+body { margin: 0; font-family: system-ui, sans-serif; }
+main { padding: 16px; min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; }
+main.dark { background: #0F1719; color: #E8EEF0; }
+header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+h1 { font-size: 20px; margin: 0 auto 0 0; }
+.calendar { height: 680px; }

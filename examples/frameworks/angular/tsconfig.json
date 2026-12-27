@@ -1,0 +1,17 @@
+// Mawid Angular example: TypeScript settings. @author Alaaldeen Hammad · @copyright 2026 Alaaldeen Hammad · @license Apache-2.0
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2022",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "dom"],
+    "allowJs": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "files": ["src/main.ts"],
+  "angularCompilerOptions": { "strictTemplates": true, "strictInjectionParameters": true }
+}

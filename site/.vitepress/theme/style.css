@@ -1,0 +1,24 @@
+/* Mawid site: the demo frame and the playground. @author Alaaldeen Hammad · @copyright 2026 Alaaldeen Hammad · @license Apache-2.0 */
+.mw-demo { margin: 20px 0; }
+.mw-demo-stage { border: 1px solid var(--vp-c-divider); border-radius: 10px; overflow: hidden; }
+.mw-demo-stage > pre { margin: 0; padding: 16px; font: 13px/1.6 var(--vp-font-family-mono); white-space: pre; }
+.mw-demo-error { color: var(--vp-c-danger-1); font-weight: 600; }
+.mw-demo-links { font-size: 13px; margin-top: 6px; text-align: end; }
+.mw-demo-links a { color: var(--vp-c-brand-1); }
+
+.mw-play { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; height: calc(100vh - var(--vp-nav-height) - 140px); min-height: 520px; }
+.mw-play-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+.mw-play-bar button, .mw-play-bar select { border: 1px solid var(--vp-c-divider); border-radius: 8px; padding: 4px 12px; background: var(--vp-c-bg-soft); color: var(--vp-c-text-1); font-size: 14px; }
+.mw-play-bar button.primary { background: var(--vp-c-brand-3); color: var(--vp-c-white); border-color: transparent; }
+.mw-play-bar .note { font-size: 13px; color: var(--vp-c-text-2); }
+.mw-play-editor, .mw-play-preview { border: 1px solid var(--vp-c-divider); border-radius: 10px; overflow: hidden; min-height: 0; display: flex; flex-direction: column; }
+.mw-play-editor .cm-editor { height: 100%; font-size: 13px; }
+.mw-play-preview iframe { flex: 1; border: 0; width: 100%; background: #fff; }
+.dark .mw-play-preview iframe { background: #1b1b1f; }
+.mw-play-console { max-height: 120px; overflow: auto; margin: 0; padding: 6px 10px; font: 12px/1.5 var(--vp-font-family-mono); border-top: 1px solid var(--vp-c-divider); background: var(--vp-c-bg-soft); }
+.mw-play-console .error { color: var(--vp-c-danger-1); }
+@media (max-width: 900px) { .mw-play { grid-template-columns: 1fr; height: auto; } .mw-play-editor { height: 360px; } .mw-play-preview { height: 560px; } }
+
+/* the site's brand: Mawid's teal (white text on --vp-c-brand-3 passes WCAG AA; VitePress's default blue doesn't) */
+:root { --vp-c-brand-1: #0B6570; --vp-c-brand-2: #0A5B65; --vp-c-brand-3: #0D7480; --vp-c-brand-soft: rgb(13 116 128 / .14); }
+.dark { --vp-c-brand-1: #6CCBD5; --vp-c-brand-2: #4DB5C0; --vp-c-brand-3: #0D7480; --vp-c-brand-soft: rgb(108 203 213 / .16); }

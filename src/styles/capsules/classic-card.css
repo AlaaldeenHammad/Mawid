@@ -1,0 +1,42 @@
+/* =====================================================================
+   capsuleTheme: 'classic-card' (default)
+   The tinted card from the signed-off mockup. Kept as the default so
+   existing screens look the same until a deployment opts into a new theme.
+   ===================================================================== */
+[data-capsule="classic-card"] .mw-cap {
+  display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; column-gap: 5px; row-gap: 1px;
+  padding: 4px 7px; overflow: hidden; border-radius: var(--mw-r-card);
+  background: color-mix(in srgb, var(--sc) 9%, var(--mw-surface));
+  border: 1px solid color-mix(in srgb, var(--sc) 26%, var(--mw-surface));
+  box-shadow: var(--mw-shadow-rest);
+  transition: box-shadow var(--mw-dur) var(--mw-ease), transform var(--mw-dur) var(--mw-ease), background var(--mw-dur) var(--mw-ease);
+}
+[data-capsule="classic-card"] .mw-cap-mark,
+[data-capsule="classic-card"] .mw-cap-body { display: contents; }
+[data-capsule="classic-card"] .mw-cap-icon { order: 1; color: color-mix(in srgb, var(--sc) 85%, var(--mw-ink)); }
+[data-capsule="classic-card"] .mw-cap-time { order: 2; color: var(--mw-ink-2); font-size: 12px; flex: none; }
+[data-capsule="classic-card"] .mw-cap-name { order: 3; flex: 1 1 0; }
+[data-capsule="classic-card"] .mw-cap-meta { order: 4; flex-basis: 100%; }
+[data-capsule="classic-card"] .mw-cap-hrn-l,
+[data-capsule="classic-card"] .one .mw-cap-to { display: none; }
+[data-capsule="classic-card"] .sz-short .mw-cap-meta { display: none; }
+@container (min-width: 150px) { [data-capsule="classic-card"] .sz-short .mw-cap-time { display: block; } }
+[data-capsule="classic-card"] .sz-xl .mw-cap-meta2 { display: flex; order: 5; flex-basis: 100%; }
+
+/* states */
+[data-capsule="classic-card"] .s-noshow .mw-cap { background: var(--mw-surface-2); border-color: var(--mw-line); box-shadow: none; }
+[data-capsule="classic-card"] .s-noshow .mw-cap-name { color: var(--mw-ink-2); text-decoration: line-through; text-decoration-color: var(--mw-ink-3); }
+[data-capsule="classic-card"] .s-walkin .mw-cap { border-style: dashed; }
+[data-capsule="classic-card"] .s-overbook .mw-cap {
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--mw-ob) 14%, var(--mw-surface)) 0 5px, color-mix(in srgb, var(--mw-ob) 5%, var(--mw-surface)) 5px 10px); }
+[data-capsule="classic-card"] .s-draft .mw-cap { border: 1.5px dashed var(--mw-accent); background: color-mix(in srgb, var(--mw-accent) 8%, var(--mw-surface)); box-shadow: none; }
+
+/* interaction */
+[data-capsule="classic-card"] .mw-ev:hover:not(.locked) .mw-cap { transform: translateY(-2px); box-shadow: var(--mw-shadow-hover); background: color-mix(in srgb, var(--sc) 13%, var(--mw-surface)); }
+[data-capsule="classic-card"] .mw-ev.pinned .mw-cap { outline: 2px solid var(--mw-accent); outline-offset: 2px; transform: translateY(-2px); box-shadow: var(--mw-shadow-hover); }
+[data-capsule="classic-card"] .mw-ev:focus-visible .mw-cap { outline: 2px solid var(--mw-accent); outline-offset: 2px; }
+
+/* radiology: short capsules keep the exam on the name line */
+[data-capsule="classic-card"] .sz-short.k-radiology .mw-cap-name { flex: 0 1 auto; }
+[data-capsule="classic-card"] .sz-short.k-radiology .mw-cap-meta { display: flex; flex: 0 1 auto; flex-basis: auto; }
+[data-capsule="classic-card"] .sz-short.k-radiology .mw-cap-range { display: none; }

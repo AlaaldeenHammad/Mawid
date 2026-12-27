@@ -1,0 +1,70 @@
+/* =====================================================================
+   capsuleTheme: 'transit-line'
+   No boxes. Each access type is a coloured line, each visit is a run on
+   its line, and the station marker at the top tells the state:
+   hollow = booked, filled + tick = checked in, square = walk-in,
+   diamond + double rail = overbook, slashed + dashed rail = no-show,
+   filled square + lock = referral. Stops along the run mark each slot.
+   ===================================================================== */
+[data-capsule="transit-line"] .mw-cap { border-radius: 10px; transition: background var(--mw-dur) var(--mw-ease), box-shadow var(--mw-dur) var(--mw-ease); }
+[data-capsule="transit-line"] .mw-cap-rail { display: block; position: absolute; inset-inline-start: 9px; top: 9px; bottom: 5px; width: 4px; border-radius: 4px; background: var(--lc);
+  transition: width var(--mw-dur) var(--mw-ease), inset-inline-start var(--mw-dur) var(--mw-ease); }
+/* stops: one notch per slot boundary */
+[data-capsule="transit-line"] .mw-cap-rail::after { content: ""; position: absolute; inset-inline: -3px; inset-block: 0;
+  background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--mw-slot-h) - 11px), var(--mw-surface) calc(var(--mw-slot-h) - 11px) calc(var(--mw-slot-h) - 9px), transparent calc(var(--mw-slot-h) - 9px) var(--mw-slot-h)); }
+/* terminus bar */
+[data-capsule="transit-line"] .mw-cap-rail::before { content: ""; position: absolute; bottom: -1px; inset-inline-start: -4px; width: 12px; height: 3px; border-radius: 2px; background: var(--lc); }
+[data-capsule="transit-line"] .mw-cap-mark { position: absolute; inset-inline-start: 4px; top: 3px; width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--lc); background: var(--mw-surface);
+  display: grid; place-items: center; color: var(--mw-surface); z-index: 1; transition: transform var(--mw-dur) var(--mw-ease); }
+[data-capsule="transit-line"] .mw-cap-icon { display: none; }
+[data-capsule="transit-line"] .mw-cap-icon .mw-cap-glyph { width: 9px; height: 9px; stroke-width: 3.2; }
+[data-capsule="transit-line"] :is(.s-checkedin, .s-referral) .mw-cap-icon { display: inline-flex; }
+[data-capsule="transit-line"] .mw-cap-body { position: absolute; inset-inline: 24px 2px; top: 1px; display: flex; flex-direction: column; min-width: 0;
+  text-shadow: 0 0 3px var(--mw-surface), 0 0 3px var(--mw-surface); }
+[data-capsule="transit-line"] .mw-cap-body > * { align-self: flex-start; max-width: 100%; }
+[data-capsule="transit-line"] .mw-cap-name { font-size: 13px; font-weight: 600; padding: 0 5px; margin-inline-start: -5px; border-radius: 6px;
+  transition: background var(--mw-dur) var(--mw-ease), box-shadow var(--mw-dur) var(--mw-ease); }
+[data-capsule="transit-line"] .mw-cap-hrn-l { display: none; }
+[data-capsule="transit-line"] .mw-cap-tag { font-size: 10px; font-weight: 600; color: color-mix(in srgb, var(--lc) 75%, var(--mw-ink)); }
+
+/* station markers */
+[data-capsule="transit-line"] .s-checkedin .mw-cap-mark { background: var(--lc); }
+[data-capsule="transit-line"] .s-walkin .mw-cap-mark { border-radius: 3px; }
+[data-capsule="transit-line"] .s-overbook .mw-cap-mark { border-radius: 2px; transform: rotate(45deg) scale(.9); border-color: var(--mw-ob); }
+[data-capsule="transit-line"] .s-overbook .mw-cap-rail { background: linear-gradient(to right, var(--mw-ob) 0 1.5px, transparent 1.5px 3.5px, var(--mw-ob) 3.5px); width: 5px; }
+[data-capsule="transit-line"] .s-noshow .mw-cap-rail { background: repeating-linear-gradient(to bottom, var(--mw-ink-3) 0 4px, transparent 4px 8px); }
+[data-capsule="transit-line"] .s-noshow .mw-cap-rail::before { background: var(--mw-ink-3); }
+[data-capsule="transit-line"] .s-noshow .mw-cap-mark { border-color: var(--mw-ink-3); background: linear-gradient(135deg, transparent 40%, var(--mw-ink-3) 40% 60%, transparent 60%), var(--mw-surface); }
+[data-capsule="transit-line"] .s-noshow .mw-cap-name { color: var(--mw-ink-3); text-decoration: line-through; }
+[data-capsule="transit-line"] .s-referral .mw-cap-mark { border-radius: 3px; background: var(--lc); }
+[data-capsule="transit-line"] .s-referral .mw-cap-name { color: var(--mw-ink-2); }
+[data-capsule="transit-line"] .s-draft .mw-cap-rail { background: repeating-linear-gradient(to bottom, var(--mw-accent) 0 6px, transparent 6px 10px); }
+[data-capsule="transit-line"] .s-draft .mw-cap-mark { border-color: var(--mw-accent); border-style: dashed; }
+[data-capsule="transit-line"] .s-draft .mw-cap { background: color-mix(in srgb, var(--mw-accent) 7%, transparent); outline: 1.5px dashed color-mix(in srgb, var(--mw-accent) 60%, transparent); outline-offset: -1px; }
+
+/* interaction: hover lights the route and lifts the name into a station sign */
+[data-capsule="transit-line"] .mw-ev:hover .mw-cap { background: color-mix(in srgb, var(--lc) 9%, transparent); }
+[data-capsule="transit-line"] .mw-ev:hover .mw-cap-rail { width: 6px; inset-inline-start: 8px; }
+[data-capsule="transit-line"] .mw-ev:hover .mw-cap-name { background: var(--mw-surface); box-shadow: var(--mw-shadow-hover); text-shadow: none; }
+[data-capsule="transit-line"] .mw-ev:is(.pinned, :focus-visible) .mw-cap { background: color-mix(in srgb, var(--lc) 15%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--lc) 70%, var(--mw-ink)); }
+[data-capsule="transit-line"] .mw-ev.pinned .mw-cap-mark { transform: scale(1.2); }
+[data-capsule="transit-line"] .mw-ev.pinned.s-overbook .mw-cap-mark { transform: rotate(45deg) scale(1.1); }
+
+/* sizes */
+[data-capsule="transit-line"] .sz-short .mw-cap-meta,
+[data-capsule="transit-line"] .sz-short .mw-cap-rail::before { display: none; }
+[data-capsule="transit-line"] .sz-short .mw-cap-body { top: 50%; transform: translateY(-50%); }
+[data-capsule="transit-line"] .sz-short .mw-cap-mark { top: calc(50% - 7px); }
+[data-capsule="transit-line"] .sz-short .mw-cap-rail { top: 50%; }
+[data-capsule="transit-line"] .sz-xl .mw-cap-meta2 { display: flex; }
+@container (max-width: 90px) {
+  [data-capsule="transit-line"] .mw-cap-body { display: none; }
+  [data-capsule="transit-line"] .mw-cap-ini { display: block; position: absolute; inset-inline-start: 15px; top: -3px; font-size: 11px; font-weight: 600; color: var(--mw-ink-2); white-space: nowrap; }
+}
+
+/* radiology: short capsules keep the exam on the name line */
+[data-capsule="transit-line"] .sz-short.k-radiology .mw-cap-body { flex-direction: row; align-items: center; gap: 8px; }
+[data-capsule="transit-line"] .sz-short.k-radiology .mw-cap-body > * { align-self: center; }
+[data-capsule="transit-line"] .sz-short.k-radiology .mw-cap-meta { display: flex; }
+[data-capsule="transit-line"] .sz-short.k-radiology .mw-cap-range { display: none; }
+[data-capsule="transit-line"] .sz-short.k-radiology .mw-cap-name { flex: 0 1 auto; }

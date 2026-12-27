@@ -1,0 +1,9 @@
+{
+  "//": "Phase 6: declarations for the package (types/), generated from the JSDoc in src/. npm run build runs it.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false, "declaration": true, "emitDeclarationOnly": true,
+    "outDir": "types", "rootDir": "src", "stripInternal": true
+  },
+  "include": ["src/**/*.js"]
+}

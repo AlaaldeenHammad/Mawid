@@ -1,0 +1,90 @@
+/* =====================================================================
+   capsuleTheme: 'patient-coin'
+   The patient leads. A monogram coin in the access-type colour carries a
+   status badge and flips to its status side on hover; the capsule fills
+   as the visit's time passes; rings under the name count the slots; three
+   or more patients starting in one slot collapse into a coin stack.
+   ===================================================================== */
+[data-capsule="patient-coin"] .mw-cap {
+  display: flex; align-items: center; gap: 7px; padding-block: 3px; padding-inline: 3px 10px; overflow: hidden;
+  border-radius: 18px; background: color-mix(in srgb, var(--lc) 6%, var(--mw-surface)); border: 1.5px solid color-mix(in srgb, var(--lc) 42%, transparent);
+  transition: transform var(--mw-dur) var(--mw-ease), box-shadow var(--mw-dur) var(--mw-ease);
+}
+[data-capsule="patient-coin"] .mw-cap::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--fill, 0%);
+  background: color-mix(in srgb, var(--lc) 16%, var(--mw-surface)); z-index: 0; transition: width 600ms linear; }
+[data-capsule="patient-coin"] .mw-cap > * { position: relative; z-index: 1; }
+[data-capsule="patient-coin"] .mw-cap-mark { width: 26px; height: 26px; flex: none; position: relative; perspective: 300px; align-self: center; }
+[data-capsule="patient-coin"] :is(.mw-cap-ini, .mw-cap-icon) { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center;
+  backface-visibility: hidden; transition: transform 300ms var(--mw-ease); font-size: 10.5px; font-weight: 600; letter-spacing: .02em; color: #fff; }
+[data-capsule="patient-coin"] .mw-cap-ini { background: var(--lc); }
+[data-capsule="patient-coin"] .mw-cap-icon { background: var(--sc); transform: rotateY(180deg); }
+[data-capsule="patient-coin"] .mw-cap-icon .mw-cap-glyph { stroke-width: 2.4; }
+[data-capsule="patient-coin"] .mw-cap-badge { display: grid; position: absolute; inset-inline-end: -3px; bottom: -3px; width: 13px; height: 13px; border-radius: 50%; background: var(--sc); color: #fff;
+  place-items: center; box-shadow: 0 0 0 2px var(--mw-surface); }
+[data-capsule="patient-coin"] .mw-cap-badge .mw-cap-glyph { width: 8.5px; height: 8.5px; stroke-width: 3.4; }
+[data-capsule="patient-coin"] :is(.s-scheduled, .s-draft) .mw-cap-badge { display: none; }
+[data-capsule="patient-coin"] .mw-cap-body { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+[data-capsule="patient-coin"] .mw-cap-name { font-size: 13px; font-weight: 600; }
+[data-capsule="patient-coin"] .mw-cap-range,
+[data-capsule="patient-coin"] .mw-cap-hrn-l { display: none; }
+[data-capsule="patient-coin"] .mw-cap-time { display: block; margin-inline-start: auto; font-size: 11.5px; color: var(--mw-ink-2); white-space: nowrap; flex: none; }
+[data-capsule="patient-coin"] .mw-cap-tag { font-size: 10px; font-weight: 600; padding: 0 5px; border-radius: 999px; background: color-mix(in srgb, var(--lc) 18%, var(--mw-surface)); color: var(--mw-ink-2); }
+/* slot rings: one per slot covered (max 12) */
+[data-capsule="patient-coin"] :is(.sz-tall, .sz-xl).multi .mw-cap-body::after { content: ""; display: block; height: 8px; margin-top: 5px; width: calc(min(var(--slots), 12) * 10px);
+  background: radial-gradient(circle at 4px 4px, transparent 2.2px, color-mix(in srgb, var(--lc) 70%, var(--mw-ink)) 2.5px 3.6px, transparent 3.9px) 0 0 / 10px 8px repeat-x; }
+
+/* states */
+[data-capsule="patient-coin"] .s-checkedin .mw-cap { border-color: color-mix(in srgb, var(--mw-ok) 55%, transparent); }
+[data-capsule="patient-coin"] .s-noshow .mw-cap { background: var(--mw-surface-2); border-style: dashed; border-color: var(--mw-line-strong); }
+[data-capsule="patient-coin"] .s-noshow .mw-cap-ini { background: transparent; color: var(--mw-ink-3); box-shadow: inset 0 0 0 1.5px var(--mw-ink-3); }
+[data-capsule="patient-coin"] .s-noshow .mw-cap-name { color: var(--mw-ink-3); text-decoration: line-through; }
+[data-capsule="patient-coin"] .s-overbook .mw-cap { border-style: dashed; }
+[data-capsule="patient-coin"] .s-walkin .mw-cap-ini { background: repeating-linear-gradient(135deg, var(--lc) 0 4px, color-mix(in srgb, var(--lc) 70%, #fff) 4px 8px); text-shadow: 0 0 2px rgb(0 0 0 / .45); }
+[data-capsule="patient-coin"] .s-referral .mw-cap-ini { box-shadow: inset 0 0 0 2px var(--mw-surface); }
+[data-capsule="patient-coin"] .s-draft .mw-cap { border-style: dashed; border-color: var(--mw-accent); background: color-mix(in srgb, var(--mw-accent) 7%, var(--mw-surface)); }
+[data-capsule="patient-coin"] .s-draft .mw-cap-ini { background: transparent; color: var(--mw-accent); box-shadow: inset 0 0 0 1.5px var(--mw-accent); }
+
+/* interaction: hover flips the coin to its status side, selected rings the capsule */
+[data-capsule="patient-coin"] .mw-ev:hover:not(.locked) .mw-cap { transform: translateY(-1px); box-shadow: var(--mw-shadow-hover); }
+[data-capsule="patient-coin"] .mw-ev:hover:not(.s-draft) .mw-cap-ini { transform: rotateY(-180deg); }
+[data-capsule="patient-coin"] .mw-ev:hover:not(.s-draft) .mw-cap-icon { transform: rotateY(0); }
+[data-capsule="patient-coin"] .mw-ev:is(.pinned, :focus-visible) .mw-cap { box-shadow: 0 0 0 2px var(--mw-surface), 0 0 0 4px var(--mw-accent); }
+
+/* sizes */
+[data-capsule="patient-coin"] .sz-short .mw-cap-meta { display: none; }
+[data-capsule="patient-coin"] .sz-short .mw-cap-mark { width: 20px; height: 20px; }
+[data-capsule="patient-coin"] .sz-short :is(.mw-cap-ini, .mw-cap-icon) { font-size: 9px; }
+[data-capsule="patient-coin"] :is(.sz-tall, .sz-xl) .mw-cap { align-items: flex-start; padding-top: 5px; }
+[data-capsule="patient-coin"] :is(.sz-tall, .sz-xl) .mw-cap-mark { width: 28px; height: 28px; align-self: flex-start; }
+[data-capsule="patient-coin"] :is(.sz-tall, .sz-xl) .mw-cap-time { display: none; }
+[data-capsule="patient-coin"] :is(.sz-tall, .sz-xl) .mw-cap-range { display: inline; }
+[data-capsule="patient-coin"] .sz-xl .mw-cap-meta2 { display: flex; }
+@container (max-width: 120px) { [data-capsule="patient-coin"] .mw-cap-time { display: none; } }
+@container (max-width: 72px) {
+  [data-capsule="patient-coin"] .mw-cap-body { display: none; }
+  [data-capsule="patient-coin"] .mw-cap { justify-content: center; padding-inline: 3px; }
+}
+
+/* coin stack: N patients in one slot */
+[data-capsule="patient-coin"] .mw-stack .mw-cap { border-radius: 18px; display: flex; align-items: center; gap: 8px; padding: 3px 10px 3px 4px; overflow: hidden;
+  background: var(--mw-surface); border: 1.5px solid var(--mw-line-strong); transition: transform var(--mw-dur) var(--mw-ease), box-shadow var(--mw-dur) var(--mw-ease); }
+[dir="rtl"] [data-capsule="patient-coin"] .mw-stack .mw-cap { padding: 3px 4px 3px 10px; }
+[data-capsule="patient-coin"] .mw-stack:is(:hover, :focus-visible) .mw-cap { transform: translateY(-1px); box-shadow: var(--mw-shadow-hover); }
+[data-capsule="patient-coin"] .mw-stack:focus-visible .mw-cap { box-shadow: 0 0 0 2px var(--mw-surface), 0 0 0 4px var(--mw-accent); }
+.mw-stack-coins { display: flex; flex: none; }
+.mw-stack-coins span { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 10px; font-weight: 600;
+  background: var(--lc, var(--mw-accent)); box-shadow: 0 0 0 2px var(--mw-surface); margin-inline-start: -8px; transition: margin 200ms var(--mw-ease); }
+.mw-stack-coins span:first-child { margin-inline-start: 0; }
+.mw-stack:hover .mw-stack-coins span { margin-inline-start: -3px; }
+.mw-stack-coins span.s-noshow { background: var(--mw-ink-3); }
+.mw-stack-coins span.s-overbook { background: var(--mw-ob); }
+[data-capsule="patient-coin"] .mw-stack .mw-cap-body { display: flex; flex-direction: column; min-width: 0; }
+[data-capsule="patient-coin"] .mw-stack .mw-cap-name { font-size: 12.5px; }
+[data-capsule="patient-coin"] .mw-stack.sz-short .mw-cap-meta { display: none; }
+[data-capsule="patient-coin"] .mw-stack.sz-short .mw-stack-coins span { width: 20px; height: 20px; font-size: 9px; }
+@container (max-width: 96px) { [data-capsule="patient-coin"] .mw-stack .mw-cap-body { display: none; } }
+
+/* radiology: short capsules keep the exam on the name line */
+[data-capsule="patient-coin"] .sz-short.k-radiology .mw-cap-body { flex-direction: row; align-items: center; gap: 8px; }
+[data-capsule="patient-coin"] .sz-short.k-radiology .mw-cap-name { flex: 0 1 auto; }
+[data-capsule="patient-coin"] .sz-short.k-radiology .mw-cap-meta { display: flex; }

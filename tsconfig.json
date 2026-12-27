@@ -1,0 +1,9 @@
+{
+  "//": "Type checking only (decision D12): source stays plain JavaScript with JSDoc. Every src/core file opts in with // @ts-check (strict); older design-phase files join as they are ported.",
+  "compilerOptions": {
+    "allowJs": true, "checkJs": false, "noEmit": true, "strict": true,
+    "target": "ES2020", "module": "ESNext", "moduleResolution": "Bundler", "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.js", "fixtures/**/*.js"]
+}

@@ -1,0 +1,195 @@
+# Mawid release: runs when the owner pushes a version tag (v0.10.0). RELEASING.md has the steps.
+#   1. checks   every CI check on the tagged commit, a reproducible build, and the packed file
+#               verified the way a user installs it;
+#   2. publish  waits for the owner's approval (the "npm" environment), then publishes that same
+#               file to npm with provenance;
+#   3. then     the GitHub Release (notes from CHANGELOG.md, the file, its checksums and the SBOM),
+#               the check of npm and the CDNs, and the site on GitHub Pages.
+# Nothing here runs on a branch push, and no step can publish without the approval.
+# @author Alaaldeen Hammad · @copyright 2026 Alaaldeen Hammad · @license Apache-2.0
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    name: checks on the tag
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
+    env:
+      HOME: /root
+      NG_CLI_ANALYTICS: 'false'
+      MAWID_FRAMEWORKS: '1'
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: npm ci
+      - name: The tag, package.json, the library's version and CHANGELOG.md agree
+        id: version
+        run: |
+          v="$(node -p "require('./package.json').version")"
+          if [ "v$v" != "$GITHUB_REF_NAME" ]; then echo "::error::tag $GITHUB_REF_NAME but package.json says $v"; exit 1; fi
+          grep -q "export const VERSION = '$v';" src/core/engine.js || { echo "::error::src/core/engine.js VERSION is not $v"; exit 1; }
+          grep -q "^## \[$v\] - " CHANGELOG.md || { echo "::error::CHANGELOG.md has no '## [$v] - <date>' section"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Types, unit and DOM tests with coverage
+        run: npm run check
+      - name: Contract tests (builds)
+        run: npm run contract
+      - run: npm run size
+      - name: Reproducible build (two builds, byte for byte), checksums and SRI
+        run: node scripts/reproducible.mjs --sums SHA256SUMS.txt
+      - name: Pack, and check the packed file as a user installs it
+        run: |
+          mkdir -p release
+          npm pack --pack-destination release
+          MAWID_VERIFY_FROM="$(ls release/*.tgz)" node scripts/verify-published.mjs
+          mv SHA256SUMS.txt release/
+          npm sbom --sbom-format cyclonedx > release/mawid-${{ steps.version.outputs.version }}.sbom.cdx.json
+      - name: The site and the framework apps, for the browser tests
+        run: |
+          npm ci --prefix site
+          MAWID_SITE_BASE=/site/dist/ npm run --prefix site build
+          for app in react vue angular; do
+            (cd examples/frameworks/$app && npm ci && npm install --no-save --no-audit --no-fund "$(ls ../../../release/*.tgz)" && npm run build)
+          done
+      - name: Browser tests in Chromium, Firefox and WebKit
+        run: npx playwright test
+      - name: Performance smoke run
+        run: npm run bench:smoke
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: release/
+          retention-days: 90
+      - name: Upload the report
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  publish:
+    name: publish to npm
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # the owner adds themself as a required reviewer of this environment: publishing waits for them
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write   # provenance, and trusted publishing once it is set up
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      - name: npm 11.5.1 or later (trusted publishing needs it)
+        run: node -e "const [a,b,c]=process.argv[1].split('.').map(Number);process.exit(a>11||(a===11&&(b>5||(b===5&&c>=1)))?0:1)" "$(npm --version)" || { echo "::error::npm $(npm --version) is too old for trusted publishing"; exit 1; }
+      - name: Publish the checked file, with provenance
+        env:
+          # only for the first release, before trusted publishing exists (RELEASING.md); then delete the secret
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          VERSION: ${{ needs.checks.outputs.version }}
+        run: |
+          tag=latest
+          case "$VERSION" in *-*) tag=next ;; esac      # a pre-release (0.11.0-rc.1) never becomes "latest"
+          npm publish "$(ls release/*.tgz)" --provenance --access public --tag "$tag"
+
+  github-release:
+    name: GitHub Release
+    needs: [checks, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      - name: Notes from CHANGELOG.md, then the Release with its files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.checks.outputs.version }}
+        run: |
+          node scripts/release-notes.mjs "$VERSION" > notes.md
+          pre=""; case "$VERSION" in *-*) pre="--prerelease" ;; esac
+          gh release create "v$VERSION" release/* --verify-tag --title "Mawid $VERSION" --notes-file notes.md $pre
+
+  verify:
+    name: check npm and the CDNs
+    needs: [checks, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: npm ci
+      - run: npm run build
+      - name: npm install from the registry; the files equal this build; jsDelivr and unpkg serve the same
+        run: node scripts/verify-published.mjs "${{ needs.checks.outputs.version }}"
+      - name: A page that loads Mawid from the CDNs draws a calendar
+        env:
+          MAWID_CDN_VERSION: ${{ needs.checks.outputs.version }}
+        run: npx playwright test tests/e2e/cdn.spec.js --project=chromium --project=firefox --project=webkit
+
+  pages:
+    name: site on GitHub Pages
+    needs: [checks, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            site/package-lock.json
+      - run: npm ci
+      - run: npm ci --prefix site
+      - name: The site from the tag, built from the published version's sources (reproducible)
+        env:
+          MAWID_SITE_BASE: /${{ github.event.repository.name }}/
+        run: npm run site:build
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site/dist
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

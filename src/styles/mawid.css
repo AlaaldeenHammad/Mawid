@@ -1,0 +1,455 @@
+/* =====================================================================
+   Mawid scheduler: core stylesheet (time grid, header, tokens)
+
+   Ported from the approved mockup (mockups/index.html) and scoped to the
+   instance root `.mawid`, so several calendars and any host page coexist.
+   Load with a capsule skin: capsules/base.css + capsules/<theme>.css.
+   Logical properties only (inset-inline, margin-inline…): dir="rtl" needs
+   no second stylesheet.
+
+   Tokens are CSS variables on the root; a host restyles with
+   `tokens: { accent: '#0B6E4F' }` or plain CSS (.mawid { --mw-accent: … }).
+
+   @author Alaaldeen Hammad
+   @copyright 2026 Alaaldeen Hammad
+   @license Apache-2.0
+   ===================================================================== */
+.mawid {
+  --mw-font: "Funnel Sans", "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
+  --mw-font-display: "Funnel Display", "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
+  --mw-paper: #F7F9FA;
+  --mw-surface: #FFFFFF;
+  --mw-surface-2: #ECF0F2;
+  --mw-ink: #1F3038;
+  --mw-ink-2: #4C5D65;
+  --mw-ink-3: #62727A;
+  --mw-line: #E3E9EC;
+  --mw-line-strong: #C9D3D8;
+  --mw-accent: #0D7480;
+  --mw-accent-ink: #FFFFFF;
+  --mw-now: #C98A00;
+  --mw-ok: #2A8A4A;
+  --mw-bad: #C2412D;
+  --mw-ob: #B0365A;
+  --mw-walkin: #A26410;
+  --mw-referral: #44627E;
+  --mw-slot-h: 34px;
+  --mw-scale-w: 68px;
+  --mw-gutter: 28px;          /* pip gutter at inline-end of each column */
+  --mw-r-card: 8px;
+  --mw-r-ctl: 10px;
+  --mw-r-pop: 14px;
+  --mw-r-shell: 18px;
+  --mw-shadow-rest: 0 1px 2px rgb(31 48 56 / .06);
+  --mw-shadow-hover: 0 6px 16px -6px rgb(31 48 56 / .28), 0 1px 3px rgb(31 48 56 / .08);
+  --mw-shadow-lift: 0 14px 32px -10px rgb(31 48 56 / .38), 0 2px 6px rgb(31 48 56 / .12);
+  --mw-shadow-pop: 0 22px 48px -16px rgb(31 48 56 / .32), 0 0 0 1px rgb(31 48 56 / .06);
+  --mw-ease: cubic-bezier(.2,.8,.2,1);
+  --mw-dur: 160ms;
+  --mw-accent-soft: color-mix(in srgb, var(--mw-accent) 12%, transparent);
+  color-scheme: light;
+
+  box-sizing: border-box;
+  display: flex; flex-direction: row; min-height: 0; height: 100%;
+  position: relative; overflow: hidden;
+  font-family: var(--mw-font); font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums;
+  color: var(--mw-ink); background: var(--mw-surface);
+}
+.mawid[data-theme="dark"] {
+  --mw-paper: #0E161A;
+  --mw-surface: #141F25;
+  --mw-surface-2: #1B2830;
+  --mw-ink: #E3ECEF;
+  --mw-ink-2: #A3B5BC;
+  --mw-ink-3: #7F939B;
+  --mw-line: #213139;
+  --mw-line-strong: #30444E;
+  --mw-accent: #45BAC5;
+  --mw-accent-ink: #062126;
+  --mw-now: #F0B429;
+  --mw-ok: #52C483;
+  --mw-bad: #F06A55;
+  --mw-ob: #EE8AA6;
+  --mw-walkin: #E3A548;
+  --mw-referral: #93AECB;
+  --mw-shadow-rest: 0 1px 2px rgb(0 0 0 / .3);
+  --mw-shadow-hover: 0 8px 18px -6px rgb(0 0 0 / .6), 0 1px 3px rgb(0 0 0 / .4);
+  --mw-shadow-lift: 0 14px 32px -8px rgb(0 0 0 / .65), 0 2px 6px rgb(0 0 0 / .4);
+  --mw-shadow-pop: 0 22px 48px -14px rgb(0 0 0 / .75), 0 0 0 1px rgb(255 255 255 / .06);
+  color-scheme: dark;
+}
+.mawid *, .mawid *::before, .mawid *::after { box-sizing: border-box; }
+.mawid :focus-visible { outline: 2px solid var(--mw-accent); outline-offset: 2px; }
+.mawid .chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px; background: var(--mw-surface-2); color: var(--mw-ink-2); font-size: 12px; }
+
+/* header row */
+.mawid .mw-head { display: grid; border-bottom: 1px solid var(--mw-line); background: var(--mw-surface); overflow: hidden; flex: none; }
+.mawid .mw-head-cell { padding: 10px 12px 10px; border-inline-start: 1px solid var(--mw-line); min-width: 0; position: relative; container-type: inline-size; }
+.mawid .mw-head-cell:first-child { border-inline-start: 0; }
+.mawid .mw-dayname { display: flex; align-items: baseline; gap: 8px; }
+.mawid .mw-dayname .dow { color: var(--mw-ink-2); font-size: 13px; font-weight: 500; }
+.mawid .mw-dayname .dnum { font-family: var(--mw-font-display); font-size: 30px; font-weight: 400; line-height: 1; letter-spacing: -.035em; order: -1; }
+.mawid .mw-head-cell.today .dnum, .mawid .mw-head-cell.today .dow { color: var(--mw-accent); }
+.mawid .mw-head-cell.today::after { content: ""; position: absolute; inset-inline: 0; bottom: -1px; height: 3px; background: var(--mw-accent); border-radius: 3px 3px 0 0; }
+.mawid .mw-head-cell.past .dnum, .mawid .mw-head-cell.past .dow { color: var(--mw-ink-3); }
+.mawid .mw-dayname .hij { color: var(--mw-ink-3); font-size: 12px; margin-inline-start: auto; white-space: nowrap; }
+.mawid .mw-daymeta { display: flex; gap: 8px; margin-top: 8px; align-items: center; min-width: 0; }
+.mawid .mw-meter { flex: 1; min-width: 28px; height: 6px; border-radius: 6px; background: var(--mw-surface-2); overflow: hidden; display: flex; }
+.mawid .mw-meter i { display: block; height: 100%; background: var(--mw-accent); border-radius: 6px; }
+.mawid .mw-meter.hot i { background: var(--mw-walkin); }
+.mawid .mw-meter.done i { background: var(--mw-ink-3); }
+.mawid .mw-count { font-size: 12px; color: var(--mw-ink-2); white-space: nowrap; }
+.mawid .mw-count b { color: var(--mw-ink); font-weight: 600; }
+.mawid .mw-daymeta .chip { font-size: 11.5px; padding: 1px 8px; }
+.mawid .mw-daymeta .chip, .mawid .mw-count { white-space: nowrap; flex: none; }
+@container (max-width: 200px) {
+  .mawid .mw-daymeta { flex-wrap: wrap; row-gap: 6px; }
+  .mawid .mw-meter { flex-basis: 100%; }
+}
+.mawid .chip.ob { background: color-mix(in srgb, var(--mw-ob) 14%, transparent); color: var(--mw-ob); }
+.mawid .chip.ob.full { background: var(--mw-ob); color: var(--mw-surface); }
+.mawid .chip.off { background: transparent; border: 1px dashed var(--mw-line-strong); }
+/* multi-clinic headers */
+.mawid .mw-head-cell.clinic::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--cc); }
+.mawid .mw-clinichead { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mawid .mw-clinichead b { font-family: var(--mw-font-display); font-weight: 500; font-size: 17px; letter-spacing: -.015em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mawid .mw-clinicsub { display: flex; gap: 6px; margin: 5px 0 6px; flex-wrap: wrap; }
+.mawid .mw-clinicsub .chip { font-size: 11px; padding: 0 7px; }
+.mawid .chip.home { background: var(--mw-accent-soft); color: var(--mw-accent); font-size: 11px; padding: 0 7px; flex: none; }
+
+/* body */
+.mawid .mw-body { flex: 1; min-height: 0; overflow: auto; position: relative; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { .mawid .mw-body { scroll-behavior: auto; } }
+.mawid .mw-grid { display: grid; position: relative; }
+.mawid .mw-scale { position: relative; border-inline-end: 1px solid var(--mw-line); }
+.mawid .mw-scale span { position: absolute; inset-inline-end: 8px; transform: translateY(-50%); font-size: 11.5px; color: var(--mw-ink-3); }
+.mawid .mw-scale span.hour { color: var(--mw-ink); font-weight: 500; font-size: 12.5px; }
+.mawid .mw-col { position: relative; border-inline-start: 1px solid var(--mw-line); min-width: 0; user-select: none; }
+/* Phase 5: the column's appointments could not be loaded: hatched, nothing can be booked there */
+.mawid .mw-col.failed::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--mw-bad) 12%, transparent) 0 6px, transparent 6px 14px); }
+.mawid .mw-col:first-of-type { border-inline-start: 0; }
+.mawid .mw-layer { position: absolute; inset: 0; }
+/* only capsules and the empty grid take the pointer: the now layer and the capsule layer's own box let it through */
+.mawid .mw-nowlayer, .mawid .mw-evs { pointer-events: none; }
+.mawid .mw-evs > * { pointer-events: auto; }
+.mawid .mw-lines { position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(to bottom, var(--mw-line-strong) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--mw-line) 70%, transparent) 1px, transparent 1px);
+  background-size: 100% var(--mw-hour-h, calc(var(--mw-slot-h) * 4)), 100% var(--mw-slot-h);
+}
+.mawid[data-theme="dark"] .mw-lines { background-image:
+    linear-gradient(to bottom, var(--mw-line-strong) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--mw-line) 1px, transparent 1px); }
+.mawid .mw-col.weekend { background: repeating-linear-gradient(135deg, transparent 0 9px, color-mix(in srgb, var(--mw-ink) 4%, transparent) 9px 10px); }
+.mawid .mw-col.today { background: color-mix(in srgb, var(--mw-accent) 4%, transparent); }
+.mawid .mw-col.clinic-col.home { background: color-mix(in srgb, var(--mw-accent) 3%, transparent); }
+
+/* availability ribbons: one element per block, colour as a variable (no <style> injection) */
+.mawid .mw-avail { position: absolute; inset-inline: 0; background: color-mix(in srgb, var(--c) 11%, transparent);
+  border-inline-start: 3px solid color-mix(in srgb, var(--c) 80%, transparent); pointer-events: none; }
+.mawid[data-theme="dark"] .mw-avail { background: color-mix(in srgb, var(--c) 16%, transparent); }
+.mawid .mw-blocked { position: absolute; inset-inline: 0; pointer-events: none;
+  background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--mw-ink) 7%, transparent) 0 6px, transparent 6px 12px); }
+.mawid .mw-full { position: absolute; inset-inline: 0; pointer-events: none;
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--c) 22%, transparent) 0 2px, transparent 2px 7px); }
+
+/* seat pips: places used in each slot */
+.mawid .mw-pips { position: absolute; inset-inline-end: 0; width: var(--mw-gutter); display: flex; align-items: center; justify-content: center; gap: 3px; pointer-events: none; }
+.mawid .mw-pips i { width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--c) 80%, var(--mw-ink)); }
+.mawid .mw-pips i.on { background: color-mix(in srgb, var(--c) 80%, var(--mw-ink)); }
+.mawid .mw-pips.full i { border-color: var(--mw-ink-2); background: var(--mw-ink-2); }
+.mawid .mw-pips.wide { flex-direction: column; gap: 2px; }
+.mawid .mw-pips b { font-size: 9.5px; font-weight: 500; color: var(--mw-ink-2); }
+
+/* now indicator: past veil (default) or a line across the view */
+.mawid .mw-now { position: absolute; inset-inline: 0; height: 0; border-top: 2px solid var(--mw-now); pointer-events: none; z-index: 5; }
+.mawid .mw-now.faint { border-top: 1.5px dashed color-mix(in srgb, var(--mw-now) 70%, transparent); }
+.mawid .mw-now-tag { position: absolute; inset-inline-start: 4px; transform: translateY(-50%); background: var(--mw-now); color: #241A00;
+  font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; pointer-events: none; z-index: 6; box-shadow: 0 0 0 2px var(--mw-surface); }
+/* the scale's own `.mw-scale span` rule must not win (0.9.0: grey text on the amber pill, 1.69:1) */
+.mawid .mw-now-pill, .mawid .mw-scale span.mw-now-pill { position: absolute; inset-inline-end: 4px; transform: translateY(-50%); background: var(--mw-now); color: #241A00; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 999px; z-index: 6; }
+.mawid .mw-now-tick { position: absolute; inset-inline-end: 0; width: 10px; height: 2px; background: var(--mw-now); transform: translateY(-1px); }
+.mawid .mw-veil { position: absolute; inset-inline: 0; top: 0; pointer-events: none; z-index: 4; background: color-mix(in srgb, var(--mw-paper) 55%, transparent); }
+.mawid[data-theme="dark"] .mw-veil { background: color-mix(in srgb, var(--mw-paper) 50%, transparent); }
+
+/* loading: a thin bar, never blocking */
+.mawid .mw-loading { position: absolute; inset-inline: 0; top: 0; height: 2px; z-index: 20; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity var(--mw-dur); }
+.mawid.is-loading .mw-loading { opacity: 1; }
+.mawid .mw-loading::before { content: ""; position: absolute; inset-block: 0; width: 30%; background: var(--mw-accent); animation: mw-load 1.1s var(--mw-ease) infinite; }
+@keyframes mw-load { from { inset-inline-start: -30%; } to { inset-inline-start: 100%; } }
+@media (prefers-reduced-motion: reduce) { .mawid .mw-loading::before { animation: none; inset-inline-start: 0; width: 100%; opacity: .5; } }
+.mawid .mw-sr, .mawid .mw-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------------- Phase 3: gestures (from the approved mockup) ---------------- */
+/* The grabbing cursor sits on the ghost, which stays under the pointer (it keeps the grab offset).
+   `cursor` is inherited: setting it on the grid, or with `.is-gesture *`, restyles every node of a
+   busy grid at pick-up and again at drop (16 ms and 55 ms at 4× CPU, measured). The ghost has
+   pointer events only for the cursor; it passes wheel scrolling on to the grid (drag.js). */
+.mawid.is-gesture .mw-body { scroll-behavior: auto; }   /* edge scrolling steps each frame; smooth scrolling would swallow the steps */
+.mawid[data-resize="off"] .mw-ev-resize { display: none; }
+/* the ghost follows the pointer with a transform only (--x, --y are set per frame) */
+.mawid .mw-ghost { position: fixed; left: 0; top: 0; pointer-events: auto; cursor: grabbing; z-index: 50; opacity: .96; will-change: transform;
+  filter: drop-shadow(0 12px 18px rgb(31 48 56 / .28)); transform: translate3d(var(--x, -999px), var(--y, -999px), 0) rotate(-1.2deg) scale(1.02); }
+.mawid .mw-ghost .mw-cap { transform: none !important; }
+.mawid .mw-target { position: absolute; inset-inline: 2px var(--mw-gutter); border-radius: var(--mw-r-card); pointer-events: none; z-index: 2;
+  border: 2px dashed var(--mw-ok); background: color-mix(in srgb, var(--mw-ok) 12%, transparent); }
+.mawid .mw-target.warn { border-color: var(--mw-ob); background: color-mix(in srgb, var(--mw-ob) 10%, transparent); }
+.mawid .mw-target.bad { border-color: var(--mw-bad); background: color-mix(in srgb, var(--mw-bad) 12%, transparent); }
+.mawid .mw-timepill { position: fixed; left: 0; top: 0; z-index: 51; pointer-events: none; background: var(--mw-ink); color: var(--mw-paper);
+  border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 500; white-space: nowrap; will-change: transform; }
+.mawid .mw-timepill.bad { background: var(--mw-bad); color: #fff; }
+.mawid .mw-timepill.warn { background: var(--mw-ob); color: #fff; }
+/* echo: the stretched time, checked in every other clinic */
+.mawid .mw-echo { position: absolute; inset-inline: 3px var(--mw-gutter); border-radius: var(--mw-r-card); border: 2px dashed; z-index: 3; pointer-events: none;
+  display: flex; justify-content: center; align-items: flex-start; padding-top: 3px; font-size: 11px; font-weight: 600; }
+.mawid .mw-echo span { background: var(--mw-surface); border-radius: 999px; padding: 1px 8px; box-shadow: var(--mw-shadow-rest); white-space: nowrap; }
+.mawid .mw-echo.free { border-color: var(--mw-ok); background: color-mix(in srgb, var(--mw-ok) 10%, transparent); color: var(--mw-ok); }
+.mawid .mw-echo.partial { border-color: var(--mw-now); background: color-mix(in srgb, var(--mw-now) 8%, transparent); color: var(--mw-ink); }
+.mawid .mw-echo.full, .mawid .mw-echo.closed { border-color: color-mix(in srgb, var(--mw-ink) 22%, transparent); color: var(--mw-ink-3); }
+.mawid .mw-flash { position: absolute; inset-inline: 2px var(--mw-gutter); border-radius: var(--mw-r-card); border: 2px solid var(--mw-accent); pointer-events: none; z-index: 2;
+  animation: mw-flash 1.6s var(--mw-ease) 2; }
+@keyframes mw-flash { 0%, 100% { background: transparent; } 50% { background: var(--mw-accent-soft); } }
+/* a change waiting for the server */
+.mawid .mw-ev.is-pending .mw-cap { opacity: .7; }
+/* keyboard slot cursor: visible only while it has focus */
+.mawid .mw-cursor { position: absolute; z-index: 5; border-radius: var(--mw-r-card); pointer-events: none; outline: none; opacity: 0; }
+.mawid .mw-cursor:focus-visible, .mawid .mw-cursor:focus { opacity: 1; box-shadow: inset 0 0 0 2px var(--mw-accent); background: var(--mw-accent-soft); }
+
+/* ---------------- floating layers: menu and cards ---------------- */
+.mawid .mw-pop { position: fixed; left: 0; top: 0; z-index: 40; background: var(--mw-surface); color: var(--mw-ink); border-radius: var(--mw-r-pop);
+  box-shadow: var(--mw-shadow-pop); opacity: 0; visibility: hidden; transform: translateY(4px) scale(.98); pointer-events: none;
+  transition: opacity 120ms var(--mw-ease), transform 120ms var(--mw-ease), visibility 0s linear 120ms; font-family: var(--mw-font); }
+.mawid .mw-pop.open { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition: opacity 120ms var(--mw-ease), transform 120ms var(--mw-ease); }
+.mawid .mw-card { width: 290px; padding: 14px 14px 10px; }
+.mawid .mw-card-head { display: flex; gap: 10px; align-items: flex-start; }
+.mawid .mw-card-head .bar { width: 4px; align-self: stretch; border-radius: 2px; background: var(--sc); }
+.mawid .mw-card-main { flex: 1; min-width: 0; }
+.mawid .mw-card-name { font-family: var(--mw-font-display); font-size: 18px; font-weight: 500; letter-spacing: -.015em; line-height: 1.2; }
+.mawid .mw-card-time { color: var(--mw-ink-2); font-size: 12.5px; margin-top: 2px; }
+.mawid .mw-card dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 12px 0 4px; font-size: 12.5px; align-items: center; }
+.mawid .mw-card dt { color: var(--mw-ink-3); }
+.mawid .mw-card dd { margin: 0; }
+.mawid .mw-status-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; padding: 1px 8px; border-radius: 999px; flex: none;
+  background: color-mix(in srgb, var(--sc) 14%, transparent); color: color-mix(in srgb, var(--sc) 85%, var(--mw-ink)); font-weight: 500; }
+.mawid .mw-status-chip svg { width: 12px; height: 12px; }
+.mawid .mw-qa { display: grid; grid-template-columns: repeat(var(--n, 5), 1fr); gap: 2px; margin-top: 12px; border-top: 1px solid var(--mw-line); padding-top: 8px; }
+.mawid .mw-qa button { border: 0; background: transparent; border-radius: 10px; padding: 6px 2px 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font: inherit; font-size: 10.5px; color: var(--mw-ink-2); line-height: 1.15; text-align: center; transition: background var(--mw-dur) var(--mw-ease); }
+.mawid .mw-qa button svg { width: 18px; height: 18px; color: var(--mw-ink); }
+.mawid .mw-qa button:hover:not(:disabled) { background: var(--mw-surface-2); color: var(--mw-ink); }
+.mawid .mw-qa button.danger svg { color: var(--mw-bad); }
+.mawid .mw-qa button:disabled { opacity: .35; cursor: default; }
+.mawid .mw-slotcard { min-width: 200px; padding: 10px 12px; font-size: 12.5px; }
+.mawid .mw-slotcard b { font-weight: 500; }
+.mawid .mw-slotcard .muted { color: var(--mw-ink-2); }
+.mawid .mw-menu { min-width: 230px; padding: 6px; }
+.mawid .mw-menu button { width: 100%; border: 0; background: transparent; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px;
+  cursor: pointer; font: inherit; font-size: 13px; color: var(--mw-ink); text-align: start; transition: background var(--mw-dur) var(--mw-ease); }
+.mawid .mw-menu button svg { width: 16px; height: 16px; color: var(--mw-ink-2); flex: none; }
+.mawid .mw-menu button:hover:not(:disabled), .mawid .mw-menu button:focus-visible { background: var(--mw-surface-2); outline: none; }
+.mawid .mw-menu button:disabled { opacity: .4; cursor: default; }
+.mawid .mw-menu button.danger, .mawid .mw-menu button.danger svg { color: var(--mw-bad); }
+.mawid .mw-menu button kbd { margin-inline-start: auto; font: inherit; font-size: 11px; color: var(--mw-ink-3); }
+.mawid .mw-menu hr { border: 0; border-top: 1px solid var(--mw-line); margin: 5px 4px; }
+.mawid .mw-menu-head { font-size: 11.5px; color: var(--mw-ink-3); padding: 4px 10px 6px; }
+@media (prefers-reduced-motion: reduce) {
+  .mawid .mw-pop, .mawid .mw-pop.open { transition: none; }
+  .mawid .mw-ghost { transform: translate3d(var(--x, -999px), var(--y, -999px), 0); }
+  .mawid .mw-flash { animation: none; background: var(--mw-accent-soft); }
+}
+
+/* ---------------- Phase 4: shell (toolbar, strip, mini calendar, drawer, toasts), from the approved mockup ---------------- */
+.mawid .mw-main, .mawid .mw-view { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.mawid .mw-view { position: relative; }
+.mawid .mw-spacer { flex: 1; }
+.mawid[dir="rtl"] .flip { transform: scaleX(-1); }
+/* controls */
+.mawid .mw-btn { border: 1px solid var(--mw-line-strong); background: var(--mw-surface); border-radius: var(--mw-r-ctl); height: 34px; padding: 0 14px;
+  display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 500; color: var(--mw-ink); box-shadow: var(--mw-shadow-rest);
+  transition: transform 120ms var(--mw-ease), box-shadow var(--mw-dur) var(--mw-ease), background var(--mw-dur) var(--mw-ease), border-color var(--mw-dur) var(--mw-ease); }
+.mawid .mw-btn:hover { transform: translateY(-1px); box-shadow: var(--mw-shadow-hover); border-color: color-mix(in srgb, var(--mw-ink) 22%, var(--mw-line-strong)); }
+.mawid .mw-btn:active { transform: translateY(0) scale(.97); box-shadow: var(--mw-shadow-rest); transition-duration: 60ms; }
+.mawid .mw-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+.mawid .mw-btn.icon { width: 34px; padding: 0; justify-content: center; }
+.mawid .mw-btn.primary { background: var(--mw-accent); border-color: var(--mw-accent); color: var(--mw-accent-ink); }
+.mawid .mw-btn.primary:hover { background: color-mix(in srgb, var(--mw-accent) 88%, var(--mw-ink)); border-color: transparent; }
+.mawid .mw-btn.danger { color: var(--mw-bad); }
+.mawid .mw-btn svg { width: 16px; height: 16px; flex: none; }
+.mawid .mw-iconbtn { border: 0; background: none; color: var(--mw-ink-2); border-radius: 8px; padding: 5px; cursor: pointer; display: inline-grid; place-items: center; }
+.mawid .mw-iconbtn:hover { background: var(--mw-surface-2); color: var(--mw-ink); }
+.mawid .mw-iconbtn svg { width: 16px; height: 16px; }
+.mawid .mw-seg { display: inline-flex; border-radius: var(--mw-r-ctl); padding: 3px; background: var(--mw-surface-2); gap: 2px; }
+.mawid .mw-seg button { border: 0; background: transparent; padding: 5px 12px; border-radius: 7px; cursor: pointer; font: inherit; font-size: 12.5px; color: var(--mw-ink-2); white-space: nowrap;
+  transition: background var(--mw-dur) var(--mw-ease), color var(--mw-dur) var(--mw-ease), transform 90ms var(--mw-ease); }
+.mawid .mw-seg button:hover:not([aria-pressed="true"]) { color: var(--mw-ink); background: color-mix(in srgb, var(--mw-surface) 55%, transparent); }
+.mawid .mw-seg button:active { transform: scale(.96); }
+.mawid .mw-seg button[aria-pressed="true"] { background: var(--mw-surface); color: var(--mw-ink); box-shadow: var(--mw-shadow-rest), 0 0 0 1px var(--mw-line); font-weight: 500; }
+/* toolbar */
+.mawid .mw-toolbar { display: flex; align-items: center; gap: 8px; padding: 14px 16px 12px; flex-wrap: wrap; flex: none; }
+.mawid .mw-title { border: 0; background: transparent; cursor: pointer; text-align: start; padding: 2px 8px; margin-inline-start: 6px; border-radius: var(--mw-r-ctl);
+  font: inherit; display: flex; flex-direction: column; line-height: 1.2; color: inherit; transition: background var(--mw-dur) var(--mw-ease); }   /* font before line-height: the shorthand resets it */
+.mawid .mw-title:hover, .mawid .mw-title[aria-expanded="true"] { background: var(--mw-surface-2); }
+.mawid .mw-title b { font-family: var(--mw-font-display); font-size: 24px; font-weight: 500; letter-spacing: -.025em; }
+.mawid .mw-title small { color: var(--mw-ink-2); font-size: 12px; }
+.mawid .mw-mode { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: 12px; background: var(--mw-surface-2); isolation: isolate; }
+.mawid .mw-mode button { position: relative; z-index: 1; border: 0; background: transparent; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 6px 12px; border-radius: 9px;
+  font: inherit; font-size: 13px; color: var(--mw-ink-2); cursor: pointer; white-space: nowrap; transition: color var(--mw-dur) var(--mw-ease); }
+.mawid .mw-mode button:hover, .mawid .mw-mode button[aria-checked="true"] { color: var(--mw-ink); }
+.mawid .mw-mode button[aria-checked="true"] { font-weight: 500; }
+.mawid .mw-mode svg { width: 16px; height: 16px; }
+.mawid .mw-mode .n { min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--mw-accent-soft); color: var(--mw-accent); font-size: 11px; font-weight: 600; line-height: 17px; text-align: center; }
+.mawid .mw-mode-thumb { position: absolute; z-index: 0; top: 3px; bottom: 3px; inset-inline-start: 3px; width: calc(50% - 3px); border-radius: 9px; background: var(--mw-surface);
+  box-shadow: var(--mw-shadow-rest), 0 0 0 1px var(--mw-line); transition: transform 220ms var(--mw-ease); }
+.mawid .mw-mode[data-on="multi"] .mw-mode-thumb { transform: translateX(100%); }
+.mawid[dir="rtl"] .mw-mode[data-on="multi"] .mw-mode-thumb { transform: translateX(-100%); }
+/* strip */
+.mawid .mw-strip { display: flex; align-items: center; gap: 16px; padding: 8px 16px; border-block: 1px solid var(--mw-line); background: var(--mw-paper);
+  font-size: 12.5px; color: var(--mw-ink-2); flex-wrap: wrap; flex: none; }
+.mawid .mw-clinic { display: inline-flex; align-items: center; gap: 6px; color: var(--mw-ink); font-weight: 500; font-size: 13.5px; }
+.mawid .mw-clinic svg { width: 15px; height: 15px; }
+.mawid .mw-clinicbtn { border: 0; background: none; padding: 3px 8px; margin-inline-start: -8px; border-radius: var(--mw-r-ctl); cursor: pointer; font: inherit; font-weight: 500; font-size: 13.5px; }
+.mawid .mw-clinicbtn:hover { background: var(--mw-surface-2); }
+.mawid .mw-clinicbtn .k { font-weight: 500; font-size: 11px; color: var(--mw-ink-3); border: 1px solid var(--mw-line-strong); border-radius: 5px; padding: 0 5px; line-height: 16px; }
+.mawid .mw-legends { display: inline-flex; gap: 14px; flex-wrap: wrap; }
+.mawid .mw-legend { display: inline-flex; align-items: center; gap: 6px; }
+.mawid .mw-legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); display: inline-block; }
+.mawid .mw-tray { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.mawid .mw-tchip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--mw-line-strong); background: var(--mw-surface); border-radius: 999px; padding: 3px 11px 3px 8px;
+  font: inherit; font-size: 12.5px; color: var(--mw-ink-2); cursor: pointer; transition: background var(--mw-dur) var(--mw-ease), border-color var(--mw-dur) var(--mw-ease); }
+.mawid .mw-tchip i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--cc); }
+.mawid .mw-tchip small { color: var(--mw-ink-2); font-size: 11px; }
+.mawid .mw-tchip:hover { border-color: var(--cc); }
+.mawid .mw-tchip.on { background: color-mix(in srgb, var(--cc) 12%, var(--mw-surface)); border-color: color-mix(in srgb, var(--cc) 55%, transparent); color: var(--mw-ink); padding-inline-end: 4px; }
+.mawid .mw-tchip.on i { background: var(--cc); }
+.mawid .mw-tchip.home { cursor: default; font-weight: 500; }
+.mawid .mw-tchip.home.on { padding-inline-end: 11px; }
+.mawid .mw-tchip .x { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; color: var(--mw-ink-3); }
+.mawid .mw-tchip .x svg { width: 11px; height: 11px; }
+.mawid .mw-tchip:hover .x { color: var(--mw-ink); background: var(--mw-surface); }
+.mawid .mw-tadd { border-style: dashed; color: var(--mw-ink-2); }
+.mawid .mw-tadd svg { width: 13px; height: 13px; }
+/* clinic headers in multi mode: open alone, remove */
+.mawid .mw-head-cell.clinic::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--cc); }
+.mawid .mw-clinichead { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mawid .mw-open { margin-inline-start: auto; }
+.mawid .mw-open, .mawid .mw-close { flex: none; border: 0; background: none; color: var(--mw-ink-3); border-radius: 8px; padding: 3px; cursor: pointer; opacity: 0; transition: opacity var(--mw-dur), background var(--mw-dur); }
+.mawid .mw-open svg, .mawid .mw-close svg { width: 15px; height: 15px; }
+.mawid .mw-head-cell:hover .mw-open, .mawid .mw-head-cell:hover .mw-close, .mawid .mw-open:focus-visible, .mawid .mw-close:focus-visible { opacity: 1; }
+.mawid .mw-open:hover, .mawid .mw-close:hover { background: var(--mw-surface-2); color: var(--mw-ink); }
+@media (hover: none) { .mawid .mw-open, .mawid .mw-close { opacity: 1; } }
+/* mini calendar */
+.mawid .mw-minical { width: 300px; padding: 12px; }
+.mawid .mw-mc-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.mawid .mw-mc-head b { font-weight: 500; }
+.mawid .mw-mc-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.mawid .mw-mc-grid .dow { font-size: 11px; color: var(--mw-ink-3); padding: 4px 0; }
+.mawid .mw-mc-day { border: 0; background: transparent; border-radius: 8px; padding: 4px 0 3px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  font: inherit; color: var(--mw-ink); }
+.mawid .mw-mc-day:hover { background: var(--mw-surface-2); }
+.mawid .mw-mc-day .g { font-size: 13px; }
+.mawid .mw-mc-day .h { font-size: 9.5px; color: var(--mw-ink-3); }
+.mawid .mw-mc-day.out { color: var(--mw-ink-3); }
+.mawid .mw-mc-day.inview { background: var(--mw-accent-soft); }
+.mawid .mw-mc-day.today .g { color: color-mix(in srgb, var(--mw-accent) 75%, var(--mw-ink)); font-weight: 600; }   /* 4.5:1 on the in-view tint */
+/* drawer */
+.mawid .mw-scrim { position: fixed; inset: 0; background: rgb(10 20 18 / .28); z-index: 60; opacity: 0; pointer-events: none; transition: opacity 180ms var(--mw-ease); }
+.mawid .mw-scrim.open { opacity: 1; pointer-events: auto; }
+.mawid .mw-drawer { position: fixed; z-index: 61; inset-block: 0; inset-inline-end: 0; width: min(420px, 92vw); max-width: 100vw; background: var(--mw-surface); color: var(--mw-ink);
+  box-shadow: var(--mw-shadow-pop); display: flex; flex-direction: column; transform: translateX(105%); transition: transform 220ms var(--mw-ease); }
+.mawid[dir="rtl"] .mw-drawer { transform: translateX(-105%); }
+.mawid .mw-drawer[hidden] { display: none; }   /* closed: out of the accessibility tree too */
+.mawid .mw-drawer.open, .mawid[dir="rtl"] .mw-drawer.open { transform: none; }
+.mawid .mw-drawer-head { display: flex; align-items: center; gap: 10px; padding: 16px 18px; border-bottom: 1px solid var(--mw-line); }
+.mawid .mw-drawer h2 { font-family: var(--mw-font-display); font-size: 21px; font-weight: 500; letter-spacing: -.02em; margin: 0; flex: 1; }
+.mawid .mw-drawer-body { padding: 18px; overflow: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.mawid .mw-drawer-foot { padding: 12px 18px; border-top: 1px solid var(--mw-line); display: flex; gap: 8px; justify-content: flex-end; }
+/* the same frame as a centred modal (appointmentCreationMode: 'modal', or presentation: 'modal'):
+   rises a little and settles; on a phone it becomes a bottom sheet */
+.mawid .mw-scrim.modal { background: rgb(10 20 18 / .36); backdrop-filter: blur(2px); }
+.mawid .mw-drawer.mw-modal, .mawid[dir="rtl"] .mw-drawer.mw-modal { inset: 0; margin: auto; width: min(560px, calc(100vw - 32px)); height: fit-content; max-height: min(760px, calc(100dvh - 48px));
+  border-radius: 20px; overflow: hidden; box-shadow: var(--mw-shadow-pop), 0 0 0 1px var(--mw-line);
+  opacity: 0; transform: translateY(14px) scale(.97); transition: transform 240ms var(--mw-ease), opacity 160ms var(--mw-ease); }
+.mawid .mw-drawer.mw-modal.open, .mawid[dir="rtl"] .mw-drawer.mw-modal.open { opacity: 1; transform: none; }
+.mawid .mw-drawer.mw-modal .mw-drawer-head { padding: 20px 22px 14px; border-bottom: 0; }
+.mawid .mw-drawer.mw-modal .mw-drawer-head::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 4px; background: var(--mw-accent); }
+.mawid .mw-drawer.mw-modal .mw-drawer-body { padding: 4px 22px 20px; }
+.mawid .mw-drawer.mw-modal .mw-drawer-foot { padding: 14px 22px; background: var(--mw-surface-2); border-top-color: var(--mw-line); }
+@media (max-width: 600px) {
+  .mawid .mw-drawer.mw-modal, .mawid[dir="rtl"] .mw-drawer.mw-modal { inset: auto 0 0 0; margin: 0; width: 100% !important; max-height: calc(100dvh - 24px); border-radius: 20px 20px 0 0;
+    opacity: 1; transform: translateY(105%); transition: transform 260ms var(--mw-ease); }
+}
+/* unsaved changes: "Discard changes?" over the action row, in both presentations */
+.mawid .mw-discard { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 18px; border-top: 1px solid var(--mw-line);
+  background: color-mix(in srgb, var(--mw-bad) 9%, var(--mw-surface)); animation: mw-ask 160ms var(--mw-ease); }
+.mawid .mw-discard p { margin: 0; flex: 1 1 200px; font-size: 13px; color: var(--mw-ink); }
+.mawid .mw-discard p b { font-weight: 600; }
+.mawid .mw-discard-acts { display: flex; gap: 8px; margin-inline-start: auto; }
+.mawid .mw-drawer.asking .mw-drawer-foot { display: none; }
+.mawid .mw-drawer.mw-modal .mw-discard { padding: 14px 22px; }
+@keyframes mw-ask { from { opacity: 0; transform: translateY(6px); } }
+/* toasts */
+.mawid .mw-toasts { position: fixed; inset-block-end: 20px; inset-inline-start: 50%; transform: translateX(-50%); z-index: 70; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+.mawid[dir="rtl"] .mw-toasts { transform: translateX(50%); }
+.mawid .mw-toast { pointer-events: auto; background: var(--mw-ink); color: var(--mw-paper); border-radius: 12px; padding: 7px 6px 7px 14px; display: flex; gap: 10px; align-items: center;
+  font-size: 13px; box-shadow: var(--mw-shadow-pop); animation: mw-tin 180ms var(--mw-ease); max-width: min(560px, 92vw); }
+.mawid[dir="rtl"] .mw-toast { padding: 7px 14px 7px 6px; }
+/* tones darkened toward black so white text keeps 4.5:1 in both themes (dark themes use light reds) */
+.mawid .mw-toast.bad { background: color-mix(in srgb, var(--mw-bad) 70%, #000); color: #fff; }
+.mawid .mw-toast.ok { background: color-mix(in srgb, var(--mw-ok) 62%, #000); color: #fff; }
+.mawid .mw-toast.warn { background: color-mix(in srgb, var(--mw-ob) 62%, #000); color: #fff; }
+.mawid .mw-toast button { border: 0; background: transparent; box-shadow: inset 0 0 0 1px currentColor; color: inherit; border-radius: 6px; padding: 3px 10px; cursor: pointer; font: inherit; font-weight: 500; }
+.mawid .mw-toast .mw-toast-x { background: none; box-shadow: none; padding: 3px; display: grid; place-items: center; opacity: .8; }
+.mawid .mw-toast .mw-toast-x svg { width: 14px; height: 14px; }
+@keyframes mw-tin { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .mawid .mw-btn, .mawid .mw-seg button, .mawid .mw-mode-thumb, .mawid .mw-drawer, .mawid .mw-scrim { transition: none; }
+  .mawid .mw-btn:hover, .mawid .mw-btn:active, .mawid .mw-seg button:active { transform: none; }
+  .mawid .mw-toast { animation: none; }
+  .mawid .mw-drawer.mw-modal, .mawid[dir="rtl"] .mw-drawer.mw-modal { transition: none; }
+  .mawid .mw-discard { animation: none; }
+}
+@media (max-width: 720px) {
+  .mawid .mw-legends { display: none; }
+  .mawid .mw-toolbar { padding: 10px 10px 8px; }
+  .mawid .mw-title b { font-size: 19px; }
+  .mawid .mw-mode button { padding-inline: 8px; gap: 5px; }   /* fits a 320 px screen (400% zoom), R5 */
+}
+
+/* ---------------- Windows high contrast (forced colours) ----------------
+   The system replaces every colour and drops shadows and gradients, so states that
+   were only a tint, a shadow or a coloured bar get a border, a pattern or the
+   system's Highlight instead (R5). */
+@media (forced-colors: active) {
+  .mawid :focus-visible { outline-color: Highlight; }
+  /* appointments: a frame, since their fill is gone; pending dashed, being dragged dotted */
+  .mawid .mw-cap { border: 1px solid CanvasText; }
+  .mawid .mw-ev:focus-visible .mw-cap, .mawid .mw-ev.pinned .mw-cap { outline: 2px solid Highlight; outline-offset: 1px; }
+  .mawid .mw-ev.is-pending .mw-cap { border-style: dashed; }
+  .mawid .mw-ev.dragging-src { opacity: 1; }
+  .mawid .mw-ev.dragging-src .mw-cap { border-style: dotted; }
+  .mawid .mw-ghost .mw-cap { border-width: 2px; }
+  /* the slot cursor, today, the time now */
+  .mawid .mw-cursor:focus-visible, .mawid .mw-cursor:focus { box-shadow: none; outline: 2px solid Highlight; outline-offset: -2px; }
+  .mawid .mw-head-cell.today::after, .mawid .mw-now-tick, .mawid .mw-loading::before { forced-color-adjust: none; background: Highlight; }
+  .mawid .mw-head-cell.today .dnum { text-decoration: underline; }
+  .mawid .mw-now { border-top-color: Highlight; }
+  .mawid .mw-now-tag, .mawid .mw-now-pill, .mawid .mw-scale span.mw-now-pill { border: 1px solid CanvasText; }
+  /* blocked, full and failed time: patterns in system colours */
+  .mawid .mw-blocked, .mawid .mw-full, .mawid .mw-col.failed::after { forced-color-adjust: none; }
+  .mawid .mw-blocked { background: repeating-linear-gradient(45deg, GrayText 0 1px, transparent 1px 8px); }
+  .mawid .mw-full { background: repeating-linear-gradient(135deg, GrayText 0 1px, transparent 1px 5px); }
+  .mawid .mw-col.failed::after { background: repeating-linear-gradient(135deg, CanvasText 0 1px, transparent 1px 9px); }
+  .mawid .mw-pips i { border-color: CanvasText; }
+  .mawid .mw-pips i.on, .mawid .mw-pips.full i { forced-color-adjust: none; background: CanvasText; border-color: CanvasText; }
+  /* the chosen option of a switch, the hovered menu item, the days in view */
+  .mawid .mw-seg button[aria-pressed="true"], .mawid .mw-mode button[aria-checked="true"], .mawid .mw-mc-day.inview,
+  .mawid .mw-menu button:hover:not(:disabled), .mawid .mw-menu button:focus-visible, .mawid .mw-qa button:hover:not(:disabled) {
+    forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .mawid .mw-seg button[aria-pressed="true"] *, .mawid .mw-mode button[aria-checked="true"] *, .mawid .mw-mc-day.inview *,
+  .mawid .mw-menu button:hover:not(:disabled) *, .mawid .mw-menu button:focus-visible *, .mawid .mw-qa button:hover:not(:disabled) * { color: inherit; background: none; }
+  .mawid .mw-mode-thumb { display: none; }
+  /* floating layers lose their shadow: a frame instead */
+  .mawid .mw-pop, .mawid .mw-drawer, .mawid .mw-toast { border: 1px solid CanvasText; }
+}

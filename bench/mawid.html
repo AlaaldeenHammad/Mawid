@@ -1,0 +1,211 @@
+<!doctype html>
+<!--
+  Mawid benchmark harness: fixed scenarios on synthetic data, driven by bench/run.mjs:
+  npm run bench
+
+    window.bench = { ready, info(), run(name) → metrics, dragPoints(), dragResult(), recStart(), recStop() }
+
+  Geometry: grid from 00:00, 44 px per slot.
+  Data arrives through a provider that answers at once, so the numbers are library work, not network.
+  Synthetic data only (fixtures/synthetic.js).
+  @author Alaaldeen Hammad
+  @copyright 2026 Alaaldeen Hammad
+  @license Apache-2.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bench: Mawid</title>
+<link rel="stylesheet" href="../src/styles/mawid.css">
+<link rel="stylesheet" href="../src/styles/capsules/base.css">
+<link rel="stylesheet" href="../src/styles/capsules/ticket-stub.css">
+<style>
+  html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+  #cal { width: 100%; height: 100vh; }
+</style>
+</head>
+<body>
+<div id="cal"></div>
+<script type="module">
+import { create, version } from '../src/index.js';
+import { scenario } from '../fixtures/synthetic.js';
+import { fromSynthetic } from '../fixtures/fake-provider.js';
+
+const host = document.getElementById('cal');
+const frame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+const D0 = '2026-12-20';
+
+/** a provider that answers at once from a dataset, counting calls */
+function providerOf(data) {
+  const p = { calls: 0, arrived: 0 };
+  const within = (x, q) => q.resourceIds.map(String).includes(String(x.resourceId)) && x.start < q.to && x.end > q.from;
+  // `arrived`: when the last answer was handed over (S1 "first paint after data")
+  const answer = list => { p.arrived = performance.now(); return Promise.resolve(list); };
+  p.events = q => { p.calls++; return answer(data.events.filter(e => within(e, q))); };
+  p.timespans = q => { p.calls++; return answer(data.timespans.filter(t => within(t, q))); };
+  return p;
+}
+const OPTS = { firstHour: 0, lastHour: 24, slotHeight: 44, workDays: [0, 1, 2, 3, 4], now: () => '2026-12-22T10:00' };
+
+let cal = null;
+/** create, wait for data, paint: split into create (sync) and load (data → painted) */
+async function mount(name, extra = {}) {
+  if (cal) { cal.destroy(); cal = null; }
+  const data = fromSynthetic(scenario(name));
+  const provider = providerOf(data);
+  const t0 = performance.now();
+  cal = create(host, { resources: data.resources, provider, date: D0, view: 'workweek', ...OPTS, ...extra });
+  const tInit = performance.now() - t0;
+  if (extra.multi) { cal.resources.select(data.resources.map(r => r.id)); await cal.setMode('multi'); }
+  await cal.ready();
+  cal.flush();
+  const tScript = performance.now() - t0;
+  await frame();
+  const end = performance.now();
+  return { data, provider, init: tInit, load: tScript - tInit, script: tScript, toFrame: end - t0, afterData: end - provider.arrived, events: data.events.length, capsules: host.querySelectorAll('.mw-ev').length };
+}
+/** time an async step until it is painted, then the next frame */
+async function timed(fn) { const t0 = performance.now(); await fn(); cal.flush(); const t1 = performance.now(); await frame(); return { script: t1 - t0, frame: performance.now() - t0 }; }
+
+const run = {
+  async 'render-workweek-1x300'() {
+    const r = await mount('workweek-1x300');
+    return { init: r.init, load: r.load, toFrame: r.toFrame, total: r.toFrame, dataToFrame: r.afterData, events: r.events, capsules: r.capsules, scrollTop: host.querySelector('.mw-body').scrollTop };
+  },
+  async 'multi-8x600'() {
+    const data = fromSynthetic(scenario('multi-8x600'));
+    const t0 = performance.now();
+    if (cal) cal.destroy();
+    cal = create(host, { resources: data.resources, provider: providerOf(data), date: D0, ...OPTS, enableMultiMode: true, maxColumns: 8, active: data.resources[0].id, defaultSelection: () => data.resources.map(r => r.id) });
+    await cal.setMode('multi');
+    await cal.ready(); cal.flush();
+    const script = performance.now() - t0;
+    await frame();
+    return { script, toFrame: performance.now() - t0, columns: host.querySelectorAll('.mw-col').length, events: data.events.length, capsules: host.querySelectorAll('.mw-ev').length };
+  },
+  // S5 (Phase 4): the clinic panel with 2,000 clinics in 40 groups; each keystroke filters and redraws the list
+  async 'picker-2000'() {
+    if (cal) { cal.destroy(); cal = null; }
+    const ds = scenario('picker-2000');
+    const data = fromSynthetic(ds);
+    const t0 = performance.now();
+    cal = create(host, { resources: { groups: ds.groups, items: data.resources }, provider: providerOf(data), date: D0, view: 'day', ...OPTS, picker: { storageKey: null } });
+    await cal.ready(); cal.flush();
+    await new Promise(r => queueMicrotask(r));                 // the panel fills in a microtask after the engine
+    await frame();
+    const mountToFrame = performance.now() - t0;
+    const input = host.querySelector('.mwp-search input');
+    const rows = () => host.querySelectorAll('.mwp-row').length;
+    const all = rows();
+    const keys = [], frames = [];
+    // a user typing "resource 12", then clearing it: one input event per keystroke
+    const word = 'resource 12';
+    const steps = [...word].map((_, i) => word.slice(0, i + 1)).concat(['']);
+    let shown = 0;
+    for (const q of steps) {
+      const k0 = performance.now();
+      input.value = q; input.dispatchEvent(new Event('input', { bubbles: true }));
+      keys.push(performance.now() - k0);
+      await frame();
+      frames.push(performance.now() - k0);
+      if (q === word) shown = parseInt(host.querySelector('.mwp-live').textContent, 10);   // all matches (the list draws a page)
+    }
+    const med = a => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
+    return { mountToFrame, rows: all, keystroke: med(keys), keystrokeMax: Math.max(...keys), keystrokeToFrame: med(frames), keystrokeToFrameMax: Math.max(...frames), matchesFor12: shown };
+  },
+  async 'update-one-event'() {
+    await mount('workweek-1x300');
+    const ev = cal.events.query({}).find(e => e.status === 'scheduled');
+    const lib = await timed(() => cal.events.update(ev.id, { title: ev.title + ' (edited)' }));
+    // after a menu action Mawid refreshes only the touched day, not the whole resource
+    const day = await timed(() => cal.refresh({ resourceId: ev.resourceId, from: ev.start.slice(0, 10), to: ev.start.slice(0, 10) + 'T23:59' }));
+    const week = await timed(() => cal.reload());
+    return { updateEvent: lib.script, updateEventToFrame: lib.frame, refreshDay: day.script, refreshDayToFrame: day.frame, reloadWeek: week.script, reloadWeekToFrame: week.frame };
+  },
+  async 'navigate-nextweek'() {
+    const { provider } = await mount('workweek-1x300', {});
+    // next week's data comes from the same server: load both weeks' worth
+    const both = fromSynthetic(scenario('nextweek-1x300'));
+    const p2 = providerOf(both);
+    const calls0 = provider.calls;
+    provider.events = q => { provider.calls++; return p2.events(q); };
+    provider.timespans = q => { provider.calls++; return p2.timespans(q); };
+    const r = await timed(async () => { await cal.next(); await cal.ready(); });
+    return { navigate: r.script, toFrame: r.frame, requestsPerNavigation: provider.calls - calls0, synchronousRequests: false, capsules: host.querySelectorAll('.mw-ev').length };
+  },
+  async 'navigate-cached'() {
+    // S6: back to a week already loaded: served from the cache
+    const { provider } = await mount('workweek-1x300');
+    await cal.next(); await cal.ready(); cal.flush(); await frame();
+    const calls0 = provider.calls;
+    const r = await timed(async () => { await cal.prev(); await cal.ready(); });
+    return { navigate: r.script, toFrame: r.frame, requests: provider.calls - calls0, capsules: host.querySelectorAll('.mw-ev').length };
+  },
+  async 'create-destroy-100'() {
+    // S7: 100 full create → load → paint → destroy cycles; the runner measures what stays behind
+    const t0 = performance.now();
+    for (let i = 0; i < 100; i++) await mount('workweek-1x300');
+    cal.destroy(); cal = null;
+    await frame();
+    return { ms: performance.now() - t0, perCycle: (performance.now() - t0) / 100, domNodesLeft: document.getElementById('cal').getElementsByTagName('*').length, styleElements: document.querySelectorAll('style').length };
+  },
+  async 'cycles-100'() {
+    await mount('workweek-1x300');
+    const nodes = () => document.getElementsByTagName('*').length;
+    const n1 = nodes();
+    const t0 = performance.now();
+    for (let i = 0; i < 100; i++) { await cal.reload(); cal.flush(); }
+    await frame();
+    const ms = performance.now() - t0;
+    const n2 = nodes();
+    cal.destroy(); cal = null;
+    return { ms, styleElements: document.querySelectorAll('style').length, domNodesFirst: n1, domNodesAfter100: n2, domNodesAfterDestroy: nodes(), destroySupported: true };
+  },
+  async 'drag-prepare'() { await mount('workweek-1x300'); return { ready: true }; }
+};
+
+// ---------- recording ----------
+let rec = null;
+function recStart() {
+  rec = { frames: [], long: [], last: performance.now(), on: true };
+  const loop = t => { if (!rec || !rec.on) return; rec.frames.push(t - rec.last); rec.last = t; requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+  try { rec.obs = new PerformanceObserver(l => l.getEntries().forEach(e => rec.long.push(e.duration))); rec.obs.observe({ type: 'longtask', buffered: false }); } catch (e) { /* not supported */ }
+}
+function recStop() { rec.on = false; rec.obs && rec.obs.disconnect(); const f = rec.frames.slice(1).sort((a, b) => a - b);
+  const p = q => f.length ? f[Math.min(f.length - 1, Math.ceil(q * f.length) - 1)] : 0;
+  return { frames: f.length, frameP50: p(.5), frameP95: p(.95), frameMax: f[f.length - 1] || 0, longTasks: rec.long.length, longTaskMax: Math.max(0, ...rec.long) }; }
+// a scheduled appointment and a point six slots lower in the same day column 
+let dragged = null;
+function dragPoints() {
+  // scroll to 08:00 like a clerk would (44 px per slot, the resource's own slot length)
+  const body = host.querySelector('.mw-body');
+  const slotMin = cal.resources.get(cal.resources.list()[0].id).slotMinutes || 15;
+  body.style.scrollBehavior = 'auto';
+  body.scrollTop = 8 * 60 / slotMin * 44 - 40;
+  body.style.scrollBehavior = '';
+  cal.flush();
+  // Mawid refuses moves into a day that has passed: pick from today on
+  const today = OPTS.now().slice(0, 10);
+  // …and one that can move: referrals are locked, so dragging one measured a refusal, not a drop (fixed in R5)
+  const el = [...host.querySelectorAll('.mw-col .mw-ev[data-id]')].find(e => { const r = e.getBoundingClientRect(); return e.closest('.mw-col').dataset.day >= today && !e.matches('.locked, .fixed, .s-referral') && r.top > 150 && r.bottom < innerHeight - 300; });
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  const id = el.dataset.id, rec = cal.events.get(isNaN(+id) ? id : +id) || cal.events.get(id);
+  dragged = { id: rec.id, start: Date.parse(rec.start + 'Z') };
+  // the nearest slot six or more slots away that has a free place and is on screen, so the drop saves (R5)
+  const s0 = Date.parse(rec.start + 'Z'), len = Date.parse(rec.end + 'Z') - s0, wall = t => new Date(t).toISOString().slice(0, 16);
+  for (const k of [6, -6, 5, -5, 7, -7, 4, -4, 8, -8, 3, -3]) {
+    const y = r.top + 8 + k * 44, t = s0 + k * slotMin * 60000;
+    if (y < 120 || y > innerHeight - 20) continue;
+    if (cal.check(rec.resourceId, wall(t), wall(t + len), { excludeId: rec.id }).ok) return { from: { x: r.left + r.width / 2, y: r.top + 8 }, to: { x: r.left + r.width / 2, y } };
+  }
+  return null;
+}
+// minutes the dragged appointment moved (0 = the drag did nothing, e.g. the target slot was full)
+const dragResult = () => dragged ? { movedMinutes: (Date.parse(cal.events.get(dragged.id).start + 'Z') - dragged.start) / 6e4 } : { movedMinutes: 0 };
+
+window.bench = { ready: true, info: () => ({ engine: 'Mawid', version, base: '../src/' }), run: n => run[n](), scenarios: Object.keys(run), dragPoints, dragResult, recStart, recStop };
+</script>
+</body>
+</html>

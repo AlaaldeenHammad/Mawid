@@ -1,0 +1,73 @@
+/* =====================================================================
+   Mawid capsules: shared shell (load before any theme file)
+
+   .mw-ev     positioned shell: geometry, z-order, drag/resize target,
+              container for width queries. Never styled by themes.
+   .mw-cap    visual layer. Each theme skins it under
+              [data-capsule="<theme>"] on the scheduler root.
+   Every part is hidden here; a theme shows the parts it uses.
+   Tokens: --mw-* from tokens.css. --sc = status colour, --lc = access-type
+   colour (server RGB, set inline), --slots = slots covered, --fill = elapsed %.
+   ===================================================================== */
+.mw-ev {
+  --sc: var(--mw-accent);
+  --lc: var(--mw-accent);
+  position: absolute; container-type: inline-size; contain: layout style;
+  cursor: grab; touch-action: none; user-select: none; outline: none;
+  font-size: 12.5px; line-height: 1.25;
+}
+.mw-ev:hover { z-index: 3; }
+.mw-ev:active { cursor: grabbing; }
+.mw-ev.pinned { z-index: 4; }
+.mw-ev.locked { cursor: not-allowed; }
+.mw-ev.fixed { cursor: pointer; }   /* opens and cancels, never moves or resizes (radiology) */
+.mw-ev.dragging-src { opacity: .35; }
+.mw-ev.shake { animation: mw-shake .32s; }
+@keyframes mw-shake { 25% { transform: translateX(-3px); } 50% { transform: translateX(3px); } 75% { transform: translateX(-2px); } }
+
+/* status and access tokens */
+.s-scheduled { --sc: var(--mw-accent); }
+.s-checkedin { --sc: var(--mw-ok); }
+.s-noshow    { --sc: var(--mw-ink-3); }
+.s-walkin    { --sc: var(--mw-walkin); }
+.s-overbook  { --sc: var(--mw-ob); --lc: var(--mw-ob); }
+.s-referral  { --sc: var(--mw-referral); }
+.s-draft     { --sc: var(--mw-accent); --lc: var(--mw-accent); }
+
+.mw-cap { position: absolute; inset: 0; min-width: 0; }
+.mw-cap-rail, .mw-cap-hh, .mw-cap-mm, .mw-cap-ini, .mw-cap-badge, .mw-cap-dur,
+.mw-cap-meta2, .mw-cap-time, .mw-cap-stamp, .mw-cap-dur2 { display: none; }
+.mw-cap-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.mw-cap-meta, .mw-cap-meta2 { color: var(--mw-ink-2); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; gap: 8px; min-width: 0; }
+.mw-cap-meta { display: flex; }
+.mw-cap-icon { display: inline-flex; flex: none; }
+.mw-cap-glyph, .mw-cap-plus { width: 13px; height: 13px; flex: none; }
+.mw-cap-range { unicode-bidi: isolate; }
+.mw-cap-exam { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+/* resize handle: bottom edge, every theme */
+.mw-ev-resize { position: absolute; inset-inline: 18%; bottom: -2px; height: 8px; cursor: ns-resize; z-index: 2; touch-action: none; }
+.mw-ev-resize::after { content: ""; position: absolute; inset-inline: calc(50% - 12px); bottom: 3px; height: 3px; border-radius: 3px;
+  background: color-mix(in srgb, var(--sc) 70%, var(--mw-ink)); opacity: 0; transition: opacity var(--mw-dur) var(--mw-ease); }
+.mw-ev:hover .mw-ev-resize::after, .mw-ev.pinned .mw-ev-resize::after, .mw-ev.resizing .mw-ev-resize::after { opacity: .8; }
+.mw-ev.resizing { z-index: 6; cursor: ns-resize; }
+
+/* stacks (themes with THEMES[x].stack > 0) */
+.mw-stack { position: absolute; container-type: inline-size; cursor: pointer; outline: none; z-index: 1; user-select: none; }
+.mw-stack:hover { z-index: 3; }
+
+/* stretch-to-select overlay (shared by every theme) */
+.mw-stretch { position: absolute; inset-inline: 0 var(--mw-gutter); z-index: 6; pointer-events: none; }
+.mw-stretch > .mw-ev { inset: 0 2px; cursor: inherit; }
+.mw-stretch-segs { position: absolute; inset-block: 0; inset-inline-end: calc(-1 * var(--mw-gutter)); width: var(--mw-gutter); display: flex; flex-direction: column; }
+.mw-stretch-segs i { flex: 1; margin: 1px 6px; border-radius: 4px; background: color-mix(in srgb, var(--mw-ok) 75%, transparent); }
+.mw-stretch-segs i.full, .mw-stretch-segs i.past { background: var(--mw-bad); }
+.mw-stretch-segs i.ob { background: var(--mw-ob); }
+.mw-stretch.bad > .mw-ev { filter: saturate(.2); opacity: .8; }
+.mw-stretch.pending > .mw-ev .mw-cap { animation: mw-breathe 1.6s var(--mw-ease) infinite; }
+@keyframes mw-breathe { 50% { opacity: .6; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mw-ev, .mw-ev *, .mw-stack, .mw-stack *, .mw-stretch * { transition: none !important; animation: none !important; }
+}
+.mw-ev.resizing.bad .mw-cap { filter: saturate(.2); opacity: .75; }

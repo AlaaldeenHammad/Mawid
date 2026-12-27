@@ -1,0 +1,39 @@
+# Mawid: weekly dependency updates. Mawid has no runtime dependencies; these are the dev tools
+# (grouped into one pull request) and the GitHub Actions the workflows pin by commit hash.
+# A @playwright/test update also needs the container tag in .github/workflows/*.yml (CI says so).
+# @author Alaaldeen Hammad · @copyright 2026 Alaaldeen Hammad · @license Apache-2.0
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      dev-tools:
+        dependency-type: development
+  - package-ecosystem: npm               # the site's tools (VitePress, CodeMirror): their own lockfile
+    directory: /site
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      site-tools:
+        patterns: ["*"]
+  - package-ecosystem: npm               # the framework examples: each its own lockfile
+    directories: ["/examples/frameworks/react", "/examples/frameworks/vue", "/examples/frameworks/angular"]
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      example-apps:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "@alaaldeen.hammad/mawid"   # this repository itself
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

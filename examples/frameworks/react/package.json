@@ -1,0 +1,21 @@
+{
+  "name": "mawid-example-react",
+  "private": true,
+  "description": "Mawid in React 19 (Vite). Apache-2.0, Alaaldeen Hammad.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@alaaldeen.hammad/mawid": "file:../../..",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "6.4.0",
+    "vite": "8.4.5"
+  }
+}

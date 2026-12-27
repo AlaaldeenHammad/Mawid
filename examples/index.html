@@ -1,0 +1,169 @@
+<!doctype html>
+<!--
+  Mawid demo: the whole calendar as a host page uses it, loaded from dist/ only
+  (npm run build).
+
+  Everything around the calendar on this page is host code: the booking drawer form, the
+  messages, the brand presets and the demo controls. Synthetic data only (examples/demo-data.js).
+
+  @author Alaaldeen Hammad
+  @copyright 2026 Alaaldeen Hammad
+  @license Apache-2.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mawid demo</title>
+<link rel="stylesheet" href="../dist/mawid.min.css">
+<link rel="stylesheet" href="../dist/themes/classic-card.min.css">
+<link rel="stylesheet" href="../dist/themes/transit-line.min.css">
+<link rel="stylesheet" href="../dist/themes/patient-coin.min.css">
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { display: flex; flex-direction: column; font: 14px system-ui, sans-serif; background: var(--page, #EEF2F3); color: #1F2A30; }
+  body.dark { --page: #0B1114; color: #DCE5E8; }
+  .demo { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 8px 18px; font-size: 12.5px; }
+  .demo b { font-weight: 600; margin-inline-end: 6px; }
+  .demo label { display: inline-flex; gap: 6px; align-items: center; opacity: .85; }
+  .demo select { font: inherit; padding: 2px 6px; border-radius: 6px; border: 1px solid #9AA9B0; background: transparent; color: inherit; }
+  .demo select option { color: #1F2A30; }
+  #cal { flex: 1; min-height: 0; margin: 0 14px 14px; border-radius: 20px; overflow: hidden; box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 0 0 1px rgb(0 0 0 / .06); }
+  /* the host's booking form inside the drawer */
+  .form { display: grid; gap: 14px; }
+  .form label { display: grid; gap: 5px; font-size: 12.5px; color: var(--mw-ink-2); }
+  .form input, .form select, .form textarea { font: inherit; font-size: 14px; color: var(--mw-ink); background: var(--mw-surface); border: 1px solid var(--mw-line-strong); border-radius: 10px; padding: 8px 10px; }
+  .form input:focus-visible, .form select:focus-visible, .form textarea:focus-visible { outline: 2px solid var(--mw-accent); outline-offset: 1px; }
+  .form .when { padding: 10px 12px; border-radius: 12px; background: var(--mw-accent-soft); color: var(--mw-ink); }
+  .form .when small { display: block; color: var(--mw-ink-2); }
+  .form .err { color: var(--mw-bad); font-size: 12.5px; min-height: 1em; }
+  .form dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; }
+  .form dt { color: var(--mw-ink-3); }
+  .form dd { margin: 0; }
+</style>
+</head>
+<body>
+<div class="demo" role="group" aria-label="Demo controls">
+  <b>Mawid</b>
+  <label>Language <select id="locale"><option value="en">English</option><option value="ar">العربية</option></select></label>
+  <label>Theme <select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  <label>Brand <select id="brand"><option value="teal">Mawid</option><option value="navy">Navy</option><option value="slate">Slate</option><option value="ocean">Ocean</option></select></label>
+  <label>Capsule <select id="capsule"><option>ticket-stub</option><option>classic-card</option><option>transit-line</option><option>patient-coin</option></select></label>
+  <label>Hijri <select id="hijri"><option value="off">Off</option><option value="secondary">Under the date</option><option value="primary">Main</option></select></label>
+  <label>New appointment in <select id="creation"><option value="drawer">Side drawer</option><option value="modal">Centred modal</option></select></label>
+</div>
+<div id="cal"></div>
+<script type="module">
+  import { create } from '../dist/mawid.esm.min.js';
+  import { demo } from './demo-data.js';
+
+  // ---------- brand presets: host CSS tokens (any palette works; these three are examples) ----------
+  // ink-3 is darker (light) or lighter (dark) than in the mockup so small grey text reaches 4.5:1 (axe)
+  const BRANDS = {
+    teal: { light: { accent: '#0E7C76' }, dark: { accent: '#3DB3AA' } },
+    navy: {
+      light: { accent: '#00538E', 'accent-ink': '#FFFFFF', paper: '#F2F3F5', surface: '#FFFFFF', 'surface-2': '#EDEDED', ink: '#2B313C', 'ink-2': '#3F4756', 'ink-3': '#5F6779', line: '#E0E3E9', 'line-strong': '#C9CED8' },
+      dark: { accent: '#00AAD8', 'accent-ink': '#00202B', paper: '#14171C', surface: '#1B1F25', 'surface-2': '#242932', ink: '#E6E8EE', 'ink-2': '#A3ABBD', 'ink-3': '#8F97A9', line: '#2A3039', 'line-strong': '#3A414C' }
+    },
+    slate: {
+      light: { accent: '#00538E', 'accent-ink': '#FFFFFF', paper: '#F8F9FF', surface: '#FFFFFF', 'surface-2': '#ECEEF4', ink: '#191C20', 'ink-2': '#43474E', 'ink-3': '#62666E', line: '#DFE2EB', 'line-strong': '#C3C6CF', bad: '#BA1A1A' },
+      dark: { accent: '#A1CAFD', 'accent-ink': '#003259', paper: '#111418', surface: '#1D2024', 'surface-2': '#272A2F', ink: '#E1E2E8', 'ink-2': '#C3C6CF', 'ink-3': '#8D9199', line: '#2B2F35', 'line-strong': '#43474E', bad: '#FFB4AB' }
+    },
+    ocean: { light: { accent: '#0C71A8', 'accent-ink': '#FFFFFF', now: '#E0B000' }, dark: { accent: '#5FB0DE', 'accent-ink': '#04202F', now: '#FDD91C' } }
+  };
+  const TEXT = {
+    en: { types: { new: 'New patient', follow: 'Follow-up', proc: 'Procedure' }, book: 'Book appointment', save: 'Book', cancel: 'Cancel', name: 'Patient name', hrn: 'Hospital record number (HRN)',
+      type: 'Visit type', notes: 'Notes', need: 'Enter the patient name.', booked: n => `Booked ${n}`, details: 'Appointment', close: 'Close', del: 'Delete', deleted: n => `Deleted ${n}`, undo: 'Undo',
+      when: 'Time', clinic: 'Clinic', overbook: 'Overbook: the slot is full' },
+    ar: { types: { new: 'مريض جديد', follow: 'مراجعة', proc: 'إجراء' }, book: 'حجز موعد', save: 'احجز', cancel: 'إلغاء', name: 'اسم المريض', hrn: 'رقم الملف الطبي',
+      type: 'نوع الزيارة', notes: 'ملاحظات', need: 'أدخل اسم المريض.', booked: n => `تم حجز ${n}`, details: 'الموعد', close: 'إغلاق', del: 'حذف', deleted: n => `تم حذف ${n}`, undo: 'تراجع',
+      when: 'الوقت', clinic: 'العيادة', overbook: 'حجز إضافي: الفترة ممتلئة' }
+  };
+  const COLORS = { new: 'rgb(46 134 171)', follow: 'rgb(110 160 64)', proc: 'rgb(196 140 40)' };
+  const S = { locale: 'en', theme: 'light', brand: 'teal' };
+  const T = () => TEXT[S.locale];
+  const legend = () => Object.entries(T().types).map(([k, label]) => ({ label, color: COLORS[k] }));
+  const tokens = () => BRANDS[S.brand][S.theme];
+
+  const { resources, provider } = demo({ resources: 12, events: 1800 });
+  const cal = create('#cal', {
+    label: 'Appointments', resources, provider, enableMultiMode: true, maxColumns: 6,
+    firstHour: 7, lastHour: 17, slotHeight: 34, workDays: [0, 1, 2, 3, 4],
+    picker: { storageKey: 'mawid.demo.picker' }, legend: legend(), tokens: tokens()
+  });
+  window.cal = cal;   // for poking around in the console
+
+  // ---------- booking: the host's own form; ctx.open() shows it where appointmentCreationMode says ----------
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const hm = w => w.slice(11, 16);
+  cal.on('createRequest', ctx => {
+    const t = T(), clinic = cal.resources.get(ctx.resourceId);
+    ctx.open({   // drawer or modal: same form, same actions; closing it removes the draft
+      title: t.book,
+      content: (body, h) => {
+        body.innerHTML = `<form class="form" novalidate>
+          <div class="when">${esc(clinic.name)} · ${ctx.day} ${hm(ctx.start)}–${hm(ctx.end)}${ctx.overbook ? `<small>${t.overbook}</small>` : ''}</div>
+          <label>${t.name}<input name="name" autocomplete="off" required></label>
+          <label>${t.hrn}<input name="hrn" inputmode="numeric" autocomplete="off"></label>
+          <label>${t.type}<select name="type">${Object.entries(t.types).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select></label>
+          <label>${t.notes}<textarea name="notes" rows="3"></textarea></label>
+          <p class="err" role="alert"></p>
+          <button type="submit" hidden></button>
+        </form>`;
+        // Enter books: the hidden submit button lets the browser submit a form with several fields
+        body.querySelector('form').onsubmit = e => { e.preventDefault(); h.el.querySelector('[data-id="save"]').click(); };
+      },
+      actions: [
+        { id: 'cancel', label: t.cancel, run: h => h.close('cancel') },
+        { id: 'save', label: t.save, primary: true, run: h => {
+          const f = h.body.querySelector('form'), name = f.name.value.trim();
+          if (!name) { h.body.querySelector('.err').textContent = t.need; f.name.focus(); return; }
+          h.setBusy(true);
+          cal.events.add({ resourceId: ctx.resourceId, start: ctx.start, end: ctx.end, title: name, ref: f.hrn.value.trim(),   // the calendar adds its own "HRN" label
+            type: f.type.value, notes: f.notes.value, status: ctx.overbook ? 'overbook' : 'scheduled' })
+            .then(() => { h.close('saved'); cal.toast(t.booked(name), { tone: 'ok' }); })
+            .catch(() => h.setBusy(false));   // the calendar shows the failed-save message
+        } }
+      ]
+    });
+  });
+  cal.on('editRequest', ev => {
+    const t = T(), clinic = cal.resources.get(ev.resourceId);
+    cal.drawer.open({
+      title: t.details,
+      content: body => {
+        body.innerHTML = `<div class="form"><dl>
+          <dt>${t.name}</dt><dd>${esc(ev.title)}</dd>${ev.ref ? `<dt>${t.hrn}</dt><dd>${esc(ev.ref)}</dd>` : ''}
+          <dt>${t.clinic}</dt><dd>${esc(clinic ? clinic.name : '')}</dd><dt>${t.when}</dt><dd>${ev.start.slice(0, 10)} ${hm(ev.start)}–${hm(ev.end)}</dd></dl></div>`;
+      },
+      actions: [
+        { id: 'delete', label: t.del, danger: true, run: h => { h.close('deleted'); removeWithUndo(ev); } },
+        { id: 'close', label: t.close, primary: true, run: h => h.close('close') }
+      ]
+    });
+  });
+  // a toast with an action: undo a delete by adding the appointment back
+  function removeWithUndo(ev) {
+    const t = T(), copy = { ...ev };
+    cal.events.remove(ev.id).then(() => cal.toast(t.deleted(ev.title), { action: { label: t.undo, run: () => {
+      const { id, ...rest } = copy; cal.events.add(rest).catch(() => {});
+    } } })).catch(() => {});
+  }
+  cal.set({ quickActions: ev => [
+    { id: 'edit', label: S.locale === 'ar' ? 'تفاصيل' : 'Details', icon: 'edit', run: () => cal.emit('editRequest', ev) },
+    { id: 'cancel', label: T().del, icon: 'cancel', danger: true, run: () => removeWithUndo(ev) }
+  ] });
+
+  // ---------- demo controls ----------
+  const $ = id => document.getElementById(id);
+  $('locale').onchange = e => { S.locale = e.target.value; document.documentElement.lang = S.locale; cal.set({ locale: S.locale, legend: legend() }); };
+  $('theme').onchange = e => { S.theme = e.target.value; document.body.classList.toggle('dark', S.theme === 'dark'); cal.set({ theme: S.theme, tokens: tokens() }); };
+  $('brand').onchange = e => { S.brand = e.target.value; cal.set({ tokens: tokens() }); };
+  $('capsule').onchange = e => cal.set({ capsuleTheme: e.target.value });
+  $('hijri').onchange = e => cal.set({ hijri: e.target.value === 'off' ? false : e.target.value });
+  $('creation').onchange = e => cal.set({ appointmentCreationMode: e.target.value });
+  const startMode = new URLSearchParams(location.search).get('create');   // ?create=modal opens the demo in modal mode
+  if (startMode === 'modal') { $('creation').value = 'modal'; cal.set({ appointmentCreationMode: 'modal' }); }
+</script>
+</body>
+</html>

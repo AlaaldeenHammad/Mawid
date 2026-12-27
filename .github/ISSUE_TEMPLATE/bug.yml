@@ -1,0 +1,32 @@
+# Mawid: bug report form. @author Alaaldeen Hammad · @copyright 2026 Alaaldeen Hammad · @license Apache-2.0
+name: Bug report
+description: Something in Mawid doesn't work as the docs say
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "A security problem? Don't file it here: see SECURITY.md. Please use made-up data only, never real patients."
+  - type: input
+    id: version
+    attributes: { label: Mawid version, description: "`version` from the package, e.g. 0.10.0" }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: What happened, and what you expected }
+    validations: { required: true }
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: The options you pass to create() and the steps. A playground link (Copy link on the site) is the quickest.
+    validations: { required: true }
+  - type: input
+    id: browser
+    attributes: { label: Browser and operating system, description: "e.g. Chrome 131 on Windows 11" }
+    validations: { required: true }
+  - type: input
+    id: at
+    attributes: { label: Screen reader or other assistive technology, description: "If it's an accessibility problem: which one, and its version" }
+  - type: textarea
+    id: console
+    attributes: { label: Console output, description: "With `dev: true` Mawid writes its warnings there (troubleshooting.md, Debugging)", render: text }

@@ -1,0 +1,216 @@
+# Mawid CI: types, unit and DOM tests with coverage, contract tests, build, size, package contents,
+# browser tests in Chromium, Firefox and WebKit (the documentation site included), the React, Vue and
+# Angular examples built from the packed package, a performance smoke run, the site build,
+# dependency audit and SBOM, and the private term scan.
+# @author Alaaldeen Hammad · @copyright 2026 Alaaldeen Hammad · @license Apache-2.0
+#
+# Actions are pinned to commit hashes (the version is in the comment); Dependabot keeps them current.
+# The e2e container's Playwright version must equal the locked @playwright/test version: the
+# "Playwright version" step fails with a clear message when a dependency update moves one without the other.
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check (Node ${{ matrix.node }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - name: Types, unit and DOM tests, coverage gate
+        run: npm run check
+      - name: Contract tests (builds dist/ and types/)
+        run: npm run contract
+      - name: Bundle size budget
+        run: npm run size
+      - name: Package contents
+        run: npm pack --dry-run
+      - name: Reproducible build (two builds, byte for byte)
+        run: node scripts/reproducible.mjs
+      - name: The packed file installs, imports and requires as a user's would
+        run: |
+          mkdir -p /tmp/mawid-pack && npm pack --pack-destination /tmp/mawid-pack
+          MAWID_VERIFY_FROM="$(ls /tmp/mawid-pack/*.tgz)" node scripts/verify-published.mjs
+
+  e2e:
+    name: e2e (${{ matrix.browser }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
+    env:
+      HOME: /root   # Firefox refuses to start as root with another HOME
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: npm ci
+      - name: Playwright version (must match the container image)
+        run: |
+          want="1.66.0"
+          have="$(node -p "require('@playwright/test/package.json').version")"
+          if [ "$have" != "$want" ]; then echo "::error::@playwright/test is $have but the container image is v$want: update the image tag in .github/workflows/ci.yml and snapshots.yml"; exit 1; fi
+      - run: npm run build
+      - name: The site, built for the browser tests (site/ has its own lockfile)
+        run: |
+          npm ci --prefix site
+          MAWID_SITE_BASE=/site/dist/ npm run --prefix site build
+      - name: Browser tests
+        run: npx playwright test --project=${{ matrix.browser }}
+      - name: Upload the report
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-${{ matrix.browser }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  frameworks:
+    name: frameworks (React, Vue, Angular)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
+    env:
+      HOME: /root
+      NG_CLI_ANALYTICS: 'false'
+      MAWID_FRAMEWORKS: '1'   # a missing build fails tests/e2e/frameworks.spec.js
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: npm ci
+      - run: npm run build
+      - name: Pack the library as it would be published
+        run: |
+          mkdir -p /tmp/mawid-pack
+          npm pack --pack-destination /tmp/mawid-pack
+      - name: Each app installs the packed file, then builds with its own tools
+        run: |
+          for app in react vue angular; do
+            echo "::group::$app"
+            (cd examples/frameworks/$app && npm ci && npm install --no-save --no-audit --no-fund /tmp/mawid-pack/*.tgz && npm run build)
+            echo "::endgroup::"
+          done
+      - name: The apps in Chromium, Firefox and WebKit
+        run: npx playwright test tests/e2e/frameworks.spec.js
+      - name: Upload the report
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-frameworks
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  bench:
+    name: performance smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: npm ci
+      - name: Benchmark smoke run (bench/budgets.json; only large regressions fail on a shared runner)
+        run: npm run bench:smoke
+      - name: Keep the numbers
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bench-smoke
+          path: test-results/bench-smoke.json
+          retention-days: 30
+
+  site:
+    name: site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            site/package-lock.json
+      - run: npm ci
+      - run: npm ci --prefix site
+      - name: Build the library, then the site from it
+        run: npm run site:build
+      - name: Keep the site (download it from the run's summary; open index.html through a static server)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: site/dist/
+          retention-days: 30
+
+  audit:
+    name: audit and SBOM
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Dependency audit (Mawid has no runtime dependencies; this covers the dev tools)
+        run: npm audit --audit-level=high
+      - name: Dependency audit of the site's tools (VitePress, CodeMirror)
+        run: npm audit --prefix site --audit-level=high
+      - name: Dependency audit of the framework examples
+        run: |
+          for app in react vue angular; do npm audit --prefix examples/frameworks/$app --audit-level=high; done
+      - name: SBOM (CycloneDX)
+        run: npm sbom --sbom-format cyclonedx > mawid-sbom.cdx.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: mawid-sbom.cdx.json
+          retention-days: 90
+
+  scan:
+    name: term scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      TERMS: ${{ secrets.MAWID_SCAN_TERMS }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Scan (runs only when the MAWID_SCAN_TERMS secret is set)
+        run: |
+          if [ -z "$TERMS" ]; then echo "No MAWID_SCAN_TERMS secret: scan skipped."; exit 0; fi
+          printf '%s\n' "$TERMS" > "$RUNNER_TEMP/terms.txt"
+          node scripts/scan-terms.mjs --terms "$RUNNER_TEMP/terms.txt"

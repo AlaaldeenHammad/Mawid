@@ -1,0 +1,9 @@
+# Mawid: issue chooser. @author Alaaldeen Hammad · @copyright 2026 Alaaldeen Hammad · @license Apache-2.0
+blank_issues_enabled: false
+contact_links:
+  - name: Report a vulnerability (privately)
+    url: https://github.com/AlaaldeenHammad/Mawid/security/advisories/new
+    about: Please don't file security problems as public issues.
+  - name: Documentation
+    url: https://alaaldeenhammad.github.io/Mawid/
+    about: Guides, a gallery of every feature, and a playground.

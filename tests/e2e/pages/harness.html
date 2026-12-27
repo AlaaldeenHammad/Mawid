@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- Test harness: the library with its styles and nothing else. window.Mawid = the package entry. -->
+<html lang="en"><head><meta charset="utf-8"><title>Mawid harness</title>
+<link rel="stylesheet" href="../../../src/styles/mawid.css">
+<link rel="stylesheet" href="../../../src/styles/capsules/base.css">
+<link rel="stylesheet" href="../../../src/styles/capsules/ticket-stub.css">
+<link rel="stylesheet" href="../../../src/styles/capsules/classic-card.css">
+<link rel="stylesheet" href="../../../src/styles/capsules/transit-line.css">
+<link rel="stylesheet" href="../../../src/styles/capsules/patient-coin.css">
+<style>html, body { margin: 0; height: 100%; } .host { height: 100%; }</style>
+</head><body>
+<div id="cal" class="host"></div>
+<script type="module">
+  import * as Mawid from '../../../src/index.js';
+  import { createFakeProvider, fromSynthetic } from '../../../fixtures/fake-provider.js';
+  import { generate, scenario } from '../../../fixtures/synthetic.js';
+  window.Mawid = Mawid;
+  window.fixtures = { createFakeProvider, fromSynthetic, generate, scenario };
+  window.harnessReady = true;
+</script>
+</body></html>

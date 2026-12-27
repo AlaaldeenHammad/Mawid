@@ -1,0 +1,196 @@
+<!doctype html>
+<!--
+  Mawid example (Phase 5): writing your own data provider, and what the calendar does when the
+  network is slow, answers out of order, fails, never answers, or the server refuses a change.
+  Loaded from dist/ only (npm run build).
+
+  The provider below is host code, the same shape a real host writes around its REST API
+  (or any other backend). It talks to an in-memory "server" built from
+  synthetic data (fixtures/synthetic.js) through a fake network you control from the bar:
+  latency and jitter, failed loads, loads that never answer, refused saves, offline.
+
+  The log on the side lists what Mawid reports to the host: load, loadError, warning,
+  commitError and refused.
+
+  @author Alaaldeen Hammad
+  @copyright 2026 Alaaldeen Hammad
+  @license Apache-2.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mawid: custom provider</title>
+<link rel="stylesheet" href="../dist/mawid.min.css">
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { display: flex; flex-direction: column; font: 14px system-ui, sans-serif; background: #EEF2F3; color: #1F2A30; }
+  .demo { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 8px 18px; font-size: 12.5px; }
+  .demo b { font-weight: 600; margin-inline-end: 6px; }
+  .demo label { display: inline-flex; gap: 6px; align-items: center; }
+  .demo select, .demo button { font: inherit; padding: 2px 8px; border-radius: 6px; border: 1px solid #8A9AA1; background: #fff; color: inherit; }
+  .demo button { cursor: pointer; }
+  .wrap { flex: 1; min-height: 0; display: flex; gap: 12px; margin: 0 14px 14px; }
+  #cal { flex: 1; min-width: 0; border-radius: 20px; overflow: hidden; box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 0 0 1px rgb(0 0 0 / .06); }
+  .log { width: 300px; display: flex; flex-direction: column; background: #fff; border-radius: 16px; box-shadow: 0 0 0 1px rgb(0 0 0 / .06); overflow: hidden; }
+  .log h2 { font-size: 13px; font-weight: 600; margin: 0; padding: 10px 14px; border-bottom: 1px solid #E1E7EA; }
+  .log ol { list-style: none; margin: 0; padding: 6px 0; overflow: auto; flex: 1; font-size: 12px; }
+  .log li { padding: 4px 14px; display: grid; grid-template-columns: 4.6em 1fr; gap: 8px; }
+  .log time { color: #56646B; font-variant-numeric: tabular-nums; }
+  .log .bad { color: #A52A1F; }
+  .log .warn { color: #7A5300; }
+  @media (max-width: 900px) { .log { display: none; } }
+</style>
+</head>
+<body>
+<div class="demo" role="group" aria-label="Network controls">
+  <b>Custom provider</b>
+  <label>Latency <select id="latency"><option value="0">0 ms</option><option value="120" selected>120 ms</option><option value="600">600 ms</option><option value="1500">1.5 s</option></select></label>
+  <label title="Random extra delay: answers arrive out of order">Jitter <select id="jitter"><option value="0">Off</option><option value="800">Up to 800 ms</option></select></label>
+  <label>Loads <select id="loads"><option value="ok">Answer</option><option value="some">Fail 1 in 3</option><option value="all">Fail every time</option><option value="hang">Never answer (time limit)</option></select></label>
+  <label>Saves <select id="saves"><option value="ok">Accept</option><option value="refuse">Refuse (slot is full)</option></select></label>
+  <label>Network <select id="online"><option value="1">Online</option><option value="0">Offline</option></select></label>
+  <button type="button" id="other">Another clerk books</button>
+  <button type="button" id="reload">Reload all</button>
+</div>
+<div class="wrap">
+  <div id="cal"></div>
+  <section class="log" aria-labelledby="log-h"><h2 id="log-h">What Mawid reported</h2><ol id="log"></ol></section>
+</div>
+
+<script type="module">
+  import { create } from '../dist/mawid.esm.min.js';
+  import { generate, addDays } from '../fixtures/synthetic.js';
+  import { fromSynthetic } from '../fixtures/fake-provider.js';
+  import { thisWeek } from './demo-data.js';
+
+  // ---------- the "server": synthetic data in memory ----------
+  const start = addDays(thisWeek(), -7);
+  const data = fromSynthetic(generate({ seed: 11, resources: 3, groups: 1, start, days: 21, events: 900 }));
+  const db = new Map(data.events.map(e => [e.id, { ...e }]));
+  let nextId = 1;
+
+  // ---------- the fake network (the bar above changes it; window.net for tests) ----------
+  const net = window.net = {
+    latency: 120, jitter: 0, loads: 'ok', saves: 'ok', online: true,
+    /** scripted delays for the next calls, in order (tests: answers out of order on purpose) */
+    script: [],
+    calls: 0, cancelled: 0
+  };
+  const abortError = () => new DOMException('The request was cancelled', 'AbortError');
+  /** wait like a request does; the signal cancels it */
+  const wait = (ms, signal) => new Promise((resolve, reject) => {
+    if (signal && signal.aborted) { reject(abortError()); return; }
+    const t = setTimeout(resolve, ms);
+    if (signal) signal.addEventListener('abort', () => { clearTimeout(t); net.cancelled++; reject(abortError()); }, { once: true });
+  });
+  /** one round trip; throws the way fetch() and a server do */
+  async function roundTrip(kind, signal) {
+    net.calls++;
+    const ms = net.script.length ? net.script.shift() : net.latency + Math.random() * net.jitter;
+    if (!net.online) { await wait(20, signal); throw new TypeError('Failed to fetch'); }
+    if (kind === 'load' && net.loads === 'hang') { await wait(1e9, signal); }
+    await wait(ms, signal);
+    if (kind === 'load' && (net.loads === 'all' || (net.loads === 'some' && Math.random() < 1 / 3))) throw new Error('HTTP 503 Service Unavailable');
+  }
+  const overlaps = (x, from, to) => x.start < to && x.end > from;
+
+  // ---------- THE PROVIDER (host code: this is the part you write) ----------
+  const provider = {
+    // [from, to) are wall strings; pass `signal` to fetch() so navigation cancels the request
+    async events({ resourceIds, from, to, signal }) {
+      // the server reads when the request arrives; the answer travels back later, so a slow
+      // answer can carry older data than a quick one sent after it (Mawid keeps the newest)
+      const ids = new Set(resourceIds.map(String));
+      const rows = [...db.values()].filter(e => ids.has(String(e.resourceId)) && overlaps(e, from, to)).map(e => ({ ...e }));
+      await roundTrip('load', signal);
+      return rows;
+    },
+    async timespans({ resourceIds, from, to, signal }) {
+      await roundTrip('load', signal);
+      const ids = new Set(resourceIds.map(String));
+      return data.timespans.filter(t => ids.has(String(t.resourceId)) && overlaps(t, from, to)).map(t => ({ ...t }));
+    },
+    // throw to refuse: Mawid puts the change back. userMessage is shown to the clerk;
+    // message stays technical (logs only).
+    async save(change) {
+      await roundTrip('save');
+      if (net.saves === 'refuse') throw Object.assign(new Error('POST /appointments returned 409 (slot full)'), { userMessage: 'Slot is full.' });
+      const ev = { ...change.event };
+      if (change.type === 'create') ev.id = 'S' + (nextId++);          // the server's id replaces the temporary one
+      db.set(ev.id, ev);
+      return ev;
+    },
+    async remove(ev) {
+      await roundTrip('save');
+      if (net.saves === 'refuse') throw Object.assign(new Error('DELETE /appointments returned 409 (checked in)'), { userMessage: 'The patient has already checked in.' });
+      db.delete(ev.id);
+      return true;
+    }
+  };
+
+  // for the tests (tests/e2e/reliability.spec.js): the server, and a way to mount more calendars
+  window.demoHost = { db, provider, create, resources: data.resources };
+
+  // ---------- the calendar ----------
+  const cal = window.cal = create(document.getElementById('cal'), {
+    provider,
+    resources: { items: data.resources },
+    view: 'workweek',
+    firstHour: 7, lastHour: 18,
+    enableMultiMode: true,
+    picker: true,
+    // short limits so the demo shows them quickly (defaults: 30 s, 1 retry after 1 s)
+    loading: { timeout: 4000, retry: 1, retryDelay: 800 }
+  });
+
+  // a booking without a form: this page is about data, not the drawer (see index.html for that)
+  let walkIns = 0;
+  cal.on('createRequest', ctx => {
+    ctx.close();
+    cal.events.add({ resourceId: ctx.resourceId, start: ctx.start, end: ctx.end, title: 'Walk-in ' + (++walkIns), status: 'scheduled' }).catch(() => {});
+  });
+
+  // ---------- the log ----------
+  const logEl = document.getElementById('log');
+  const days = (q) => `${q.from.slice(5, 10)} → ${q.to.slice(5, 10)}, ${q.resourceIds.length} clinic${q.resourceIds.length === 1 ? '' : 's'}`;
+  function log(text, tone = '') {
+    const li = document.createElement('li');
+    const t = new Date();
+    li.innerHTML = `<time>${String(t.getMinutes()).padStart(2, '0')}:${String(t.getSeconds()).padStart(2, '0')}.${String(t.getMilliseconds()).padStart(3, '0').slice(0, 1)}</time><span></span>`;
+    li.lastChild.textContent = text;
+    if (tone) li.className = tone;
+    logEl.prepend(li);
+    while (logEl.children.length > 60) logEl.lastChild.remove();
+  }
+  cal.on('load', q => log(`load: ${days(q)}, ${q.events} appointments`));
+  cal.on('loadError', q => log(`loadError: ${days(q)}: ${q.error.code || ''} ${q.error.message}`.replace('  ', ' '), 'bad'));
+  cal.on('warning', w => log(`warning: ${w.code} ${w.message}`, 'warn'));
+  cal.on('commitError', e => log(`commitError: ${e.change.type} put back: ${e.error.message}`, 'bad'));
+  cal.on('refused', r => log(`refused: ${r.action} (${r.reason})`, 'warn'));
+
+  // ---------- the bar ----------
+  const $ = id => document.getElementById(id);
+  $('latency').onchange = e => { net.latency = +e.target.value; };
+  $('jitter').onchange = e => { net.jitter = +e.target.value; };
+  $('loads').onchange = e => { net.loads = e.target.value; };
+  $('saves').onchange = e => { net.saves = e.target.value; };
+  $('online').onchange = e => {
+    net.online = e.target.value === '1';
+    // a real browser fires these by itself; Mawid retries the failed days on 'online'
+    window.dispatchEvent(new Event(net.online ? 'online' : 'offline'));
+  };
+  // another clerk books on the server: refresh only that clinic-day (no full reload)
+  $('other').onclick = async () => {
+    const rid = cal.resources.active ?? data.resources[0].id;
+    const day = cal.date;
+    const at = `${day}T${String(8 + (nextId % 8)).padStart(2, '0')}:00`;
+    const id = 'S' + (nextId++);
+    db.set(id, { id, resourceId: rid, start: at, end: at.slice(0, 14) + '15', title: 'Booked by another clerk', status: 'scheduled' });
+    log(`server: another clerk booked ${at.slice(11)} (clinic ${rid}); refresh that day`);
+    await cal.refresh({ resourceId: rid, from: day, to: addDays(day, 1) });
+  };
+  $('reload').onclick = () => { cal.reload(); };
+</script>
+</body>
+</html>

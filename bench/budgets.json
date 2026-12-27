@@ -1,0 +1,14 @@
+{
+  "about": "Budgets for the CI smoke run (npm run bench:smoke): the median of 3 runs at 4x CPU throttling (1 run for the 100-cycle scenarios). Times are about 2.5x the reference machine's medians (docs/guide/performance.md), so only a large regression fails on a shared CI runner; counts are exact. Mawid, Apache-2.0, Alaaldeen Hammad.",
+  "scenarios": {
+    "render-workweek-1x300": { "toFrame": { "max": 650 }, "capsules": { "equals": 300 } },
+    "multi-8x600": { "toFrame": { "max": 800 }, "columns": { "equals": 8 }, "capsules": { "min": 250 } },
+    "picker-2000": { "keystroke": { "max": 20 }, "keystrokeToFrame": { "max": 60 }, "matchesFor12": { "equals": 177 } },
+    "update-one-event": { "updateEventToFrame": { "max": 60 }, "refreshDayToFrame": { "max": 60 } },
+    "navigate-nextweek": { "toFrame": { "max": 400 }, "requestsPerNavigation": { "equals": 2 } },
+    "navigate-cached": { "navigate": { "max": 125 }, "requests": { "equals": 0 } },
+    "create-destroy-100": { "perCycle": { "max": 420 }, "domNodesLeft": { "equals": 0 }, "listenerGrowth": { "max": 0 } },
+    "cycles-100": { "ms": { "max": 3900 }, "domNodesAfter100": { "sameAs": "domNodesFirst" }, "listenerGrowth": { "max": 0 } },
+    "drag-prepare": { "movedMinutes": { "min": 1 }, "longTaskMax": { "max": 120 } }
+  }
+}

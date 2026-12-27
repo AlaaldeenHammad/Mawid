@@ -1,0 +1,101 @@
+{
+  "name": "@alaaldeen.hammad/mawid",
+  "version": "0.10.0",
+  "description": "Mawid: a framework-agnostic scheduling component with time-grid views, resources, capacity-aware slots and full Arabic/RTL support.",
+  "keywords": [
+    "scheduler",
+    "calendar",
+    "appointments",
+    "booking",
+    "time-grid",
+    "resources",
+    "capacity",
+    "rtl",
+    "arabic",
+    "hijri",
+    "accessibility",
+    "zero-dependency"
+  ],
+  "author": "Alaaldeen Hammad",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AlaaldeenHammad/Mawid.git"
+  },
+  "homepage": "https://alaaldeenhammad.github.io/Mawid/",
+  "bugs": {
+    "url": "https://github.com/AlaaldeenHammad/Mawid/issues"
+  },
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/mawid.cjs",
+  "module": "./dist/mawid.esm.js",
+  "types": "./types/index.d.ts",
+  "unpkg": "./dist/mawid.umd.min.js",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/mawid.esm.js",
+      "require": "./dist/mawid.cjs",
+      "default": "./dist/mawid.esm.js"
+    },
+    "./min": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/mawid.esm.min.js",
+      "require": "./dist/mawid.min.cjs",
+      "default": "./dist/mawid.umd.min.js"
+    },
+    "./css": "./dist/mawid.min.css",
+    "./mawid.css": "./dist/mawid.css",
+    "./themes/*": "./dist/themes/*.min.css",
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "dist",
+    "types",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "dev": "vite",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "npm run build && playwright test",
+    "typecheck": "tsc -p tsconfig.json",
+    "bench": "node bench/run.mjs",
+    "bench:smoke": "BENCH_SMOKE=1 node bench/run.mjs",
+    "size": "node scripts/size.mjs",
+    "check": "npm run typecheck && npm run coverage",
+    "coverage": "vitest run --coverage",
+    "build": "node scripts/build.mjs",
+    "typecheck:consumer": "tsc -p tests/contract/tsconfig.json",
+    "contract": "npm run build && npm run typecheck:consumer && vitest run -c vitest.contract.config.js",
+    "release": "node scripts/release.mjs",
+    "scan": "node scripts/scan-terms.mjs",
+    "serve": "node scripts/serve.mjs",
+    "site:install": "npm ci --prefix site",
+    "site:build": "npm run build && npm run --prefix site build",
+    "site:dev": "npm run build && npm run --prefix site dev"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "happy-dom": "^21.0.4",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

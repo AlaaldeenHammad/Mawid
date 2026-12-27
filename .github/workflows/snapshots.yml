@@ -1,0 +1,31 @@
+# Mawid: make the screenshot baselines in the same Playwright container CI uses (fixed fonts).
+# Run it by hand (Actions → Screenshot baselines → Run workflow), download the "snapshots"
+# artifact, put its files in tests/e2e/shell.spec.js-snapshots/ and commit them.
+# @author Alaaldeen Hammad · @copyright 2026 Alaaldeen Hammad · @license Apache-2.0
+name: Screenshot baselines
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  snapshots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble   # keep equal to ci.yml
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: npm ci
+      - run: npm run build
+      - name: Make the baselines
+        run: npx playwright test --project=chromium tests/e2e/shell.spec.js -g "screenshots" --update-snapshots --retries=0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: snapshots
+          path: tests/e2e/shell.spec.js-snapshots/
+          retention-days: 14

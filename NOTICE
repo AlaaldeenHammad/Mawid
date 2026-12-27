@@ -1,0 +1,16 @@
+Mawid scheduler
+Copyright 2026 Alaaldeen Hammad
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Runtime: Mawid has no third-party runtime dependencies.
+
+Development only (not distributed): Vite, Vitest, happy-dom, Playwright,
+axe-core (@axe-core/playwright) and TypeScript are used to build and test
+Mawid. Their licences are in node_modules/<package>/LICENSE.
+
+Demos: the example pages load the Funnel Sans, Funnel Display and IBM Plex
+Sans Arabic fonts from Google Fonts (SIL Open Font License 1.1).
+
+No dhtmlxScheduler code, styles or markup are part of Mawid. The migration
+guide names dhtmlxScheduler only to map its API to Mawid's.

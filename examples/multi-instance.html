@@ -1,0 +1,49 @@
+<!doctype html>
+<!--
+  Mawid: several calendars on one page. Each instance has its own engine, data, language,
+  theme and capsule skin; nothing is global and the styles are scoped to `.mawid`.
+  Open it through any web server (synthetic data only).
+  @author Alaaldeen Hammad · @copyright 2026 Alaaldeen Hammad · @license Apache-2.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mawid: several calendars on one page</title>
+<link rel="stylesheet" href="../src/styles/mawid.css">
+<link rel="stylesheet" href="../src/styles/capsules/base.css">
+<link rel="stylesheet" href="../src/styles/capsules/ticket-stub.css">
+<link rel="stylesheet" href="../src/styles/capsules/transit-line.css">
+<link rel="stylesheet" href="../src/styles/capsules/patient-coin.css">
+<style>
+  html, body { margin: 0; }
+  body { font: 14px system-ui, sans-serif; background: #ECF0F2; padding: 16px; display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+  section { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  section.wide { grid-column: 1 / -1; }
+  h2 { font-size: 14px; font-weight: 600; margin: 0; color: #1F3038; }
+  .box { height: 420px; border: 1px solid #C9D3D8; border-radius: 14px; overflow: hidden; }
+  .wide .box { height: 460px; }
+</style>
+</head>
+<body>
+<section><h2 id="t1">Day view, English</h2><div class="box" id="a"></div></section>
+<section><h2 id="t2">عرض اليوم، العربية</h2><div class="box" id="b"></div></section>
+<section class="wide"><h2 id="t3">Multi-clinic day, dark theme, coin capsules</h2><div class="box" id="c"></div></section>
+<script type="module">
+  import { create } from '../src/index.js';
+  import { demo } from './demo-data.js';
+
+  const common = { firstHour: 7, lastHour: 17, slotHeight: 34 };
+  const one = demo({ seed: 3, resources: 1, events: 400 });
+  const two = demo({ seed: 4, resources: 1, events: 400, lang: 'ar' });
+  const many = demo({ seed: 5, resources: 6, events: 1200 });
+
+  const a = create('#a', { ...common, label: 'Calendar A', resources: one.resources, provider: one.provider, view: 'day' });
+  const b = create('#b', { ...common, label: 'التقويم ب', resources: two.resources, provider: two.provider, view: 'day', locale: 'ar', digits: 'arab', hijri: 'secondary', capsuleTheme: 'transit-line' });
+  const c = create('#c', { ...common, label: 'Calendar C', resources: many.resources, provider: many.provider, enableMultiMode: true, theme: 'dark', capsuleTheme: 'patient-coin', tokens: { accent: '#45BAC5' } });
+  c.resources.select(many.resources.slice(0, 5).map(r => r.id));
+  c.setMode('multi');
+  window.instances = { a, b, c };
+</script>
+</body>
+</html>

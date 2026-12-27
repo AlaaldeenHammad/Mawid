@@ -1,0 +1,98 @@
+/* =====================================================================
+   capsuleTheme: 'ticket-stub'
+   Every appointment is a queue ticket. The stub holds the start time in
+   large numerals and the visit state; ticks down its edge count the slots;
+   perforation notches separate it from the body. Checked in = solid stub,
+   no-show = rubber stamp, overbook = dashed hatched ticket.
+   ===================================================================== */
+[data-capsule="ticket-stub"] .mw-ev { --stub: 46px; }
+[data-capsule="ticket-stub"] .mw-cap {
+  display: grid; grid-template-columns: var(--stub) minmax(0, 1fr); border-radius: 7px; overflow: hidden;
+  background: var(--mw-surface); border: 1px solid color-mix(in srgb, var(--sc) 30%, var(--mw-line-strong));
+  -webkit-mask: radial-gradient(circle 4px at var(--stub) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+                radial-gradient(circle 4px at var(--stub) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+          mask: radial-gradient(circle 4px at var(--stub) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+                radial-gradient(circle 4px at var(--stub) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  transition: transform var(--mw-dur) var(--mw-ease), box-shadow var(--mw-dur) var(--mw-ease);
+}
+[dir="rtl"] [data-capsule="ticket-stub"] .mw-cap {
+  -webkit-mask: radial-gradient(circle 4px at calc(100% - var(--stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+                radial-gradient(circle 4px at calc(100% - var(--stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+          mask: radial-gradient(circle 4px at calc(100% - var(--stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+                radial-gradient(circle 4px at calc(100% - var(--stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+}
+[data-capsule="ticket-stub"] .mw-cap-mark {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0;
+  background: color-mix(in srgb, var(--sc) 13%, var(--mw-surface)); color: color-mix(in srgb, var(--sc) 82%, var(--mw-ink));
+  border-inline-end: 1.5px dashed color-mix(in srgb, var(--sc) 45%, transparent);
+  transition: transform 180ms var(--mw-ease), background var(--mw-dur) var(--mw-ease);
+}
+/* slot ticks: a 3-slot visit shows 2 ticks */
+[data-capsule="ticket-stub"] .mw-cap-mark::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 5px;
+  background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--mw-slot-h) - 2px), color-mix(in srgb, var(--sc) 55%, transparent) calc(var(--mw-slot-h) - 2px) var(--mw-slot-h)); }
+[data-capsule="ticket-stub"] .mw-cap-hh { display: block; font-family: var(--mw-font-display); font-size: 18px; line-height: 1; letter-spacing: -.03em; font-weight: 500; }
+[data-capsule="ticket-stub"] .mw-cap-mm { display: block; font-size: 11px; font-weight: 600; letter-spacing: .02em; }
+[data-capsule="ticket-stub"] .mw-cap-icon { margin-top: 2px; }
+[data-capsule="ticket-stub"] .s-scheduled .mw-cap-icon { display: none; }
+[data-capsule="ticket-stub"] .mw-cap-dur { font-size: 10.5px; opacity: .85; margin-top: 2px; white-space: nowrap; }
+[data-capsule="ticket-stub"] .mw-cap-body { padding: 3px 8px 3px 9px; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; position: relative; }
+[data-capsule="ticket-stub"] .mw-cap-name { font-size: 13px; font-weight: 600; }
+[data-capsule="ticket-stub"] .mw-cap-range { display: none; }
+[data-capsule="ticket-stub"] .multi .mw-cap-range,
+[data-capsule="ticket-stub"] .s-draft .mw-cap-range { display: inline; }
+[data-capsule="ticket-stub"] .multi .mw-cap-from { display: none; }
+[data-capsule="ticket-stub"] .s-draft .mw-cap-from { display: inline; }
+[data-capsule="ticket-stub"] .mw-cap-tag { font-size: 10.5px; font-weight: 600; padding: 0 6px; border-radius: 4px; background: var(--mw-surface-2); color: var(--mw-ink-2); }
+
+/* states */
+[data-capsule="ticket-stub"] .s-checkedin .mw-cap-mark { background: var(--sc); color: var(--mw-surface); border-inline-end-color: transparent; }
+[data-capsule="ticket-stub"] .s-checkedin .mw-cap-mark::before { background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--mw-slot-h) - 2px), color-mix(in srgb, var(--mw-surface) 55%, transparent) calc(var(--mw-slot-h) - 2px) var(--mw-slot-h)); }
+[data-capsule="ticket-stub"] .s-walkin .mw-cap-mark { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--sc) 20%, var(--mw-surface)) 0 4px, color-mix(in srgb, var(--sc) 8%, var(--mw-surface)) 4px 8px); }
+[data-capsule="ticket-stub"] .s-overbook .mw-cap { border-style: dashed; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--mw-ob) 9%, var(--mw-surface)) 0 5px, var(--mw-surface) 5px 10px); }
+[data-capsule="ticket-stub"] .s-noshow .mw-cap { background: var(--mw-surface-2); border-color: var(--mw-line); }
+[data-capsule="ticket-stub"] .s-noshow .mw-cap-name { color: var(--mw-ink-2); text-decoration: line-through; }
+[data-capsule="ticket-stub"] .s-noshow .mw-cap-stamp { display: block; position: absolute; inset-inline-end: 8px; top: 50%; transform: translateY(-50%) rotate(-9deg);
+  border: 1.5px solid color-mix(in srgb, var(--mw-bad) 70%, transparent); color: color-mix(in srgb, var(--mw-bad) 85%, var(--mw-ink));
+  background: color-mix(in srgb, var(--mw-surface-2) 80%, transparent); border-radius: 4px; padding: 0 6px; font-size: 10.5px; font-weight: 600; letter-spacing: .04em; white-space: nowrap; }
+[data-capsule="ticket-stub"] .s-referral .mw-cap-mark { background: color-mix(in srgb, var(--sc) 18%, var(--mw-surface)); }
+[data-capsule="ticket-stub"] .s-draft .mw-cap { border: 1.5px dashed var(--mw-accent); background: color-mix(in srgb, var(--mw-accent) 6%, var(--mw-surface)); }
+
+/* interaction: hover tears the stub a little, selected fills it */
+[data-capsule="ticket-stub"] .mw-ev:hover:not(.locked) .mw-cap { transform: translateY(-1px); box-shadow: var(--mw-shadow-hover); }
+[data-capsule="ticket-stub"] .mw-ev:hover:not(.locked):not(.s-checkedin):not(.pinned) .mw-cap-mark { transform: translateX(-2px) rotate(-1.5deg); }
+[dir="rtl"] [data-capsule="ticket-stub"] .mw-ev:hover:not(.locked):not(.s-checkedin):not(.pinned) .mw-cap-mark { transform: translateX(2px) rotate(1.5deg); }
+[data-capsule="ticket-stub"] .mw-ev:is(.pinned, :focus-visible) .mw-cap { box-shadow: 0 0 0 2px var(--mw-surface), 0 0 0 4px var(--mw-accent); }
+[data-capsule="ticket-stub"] .mw-ev.pinned .mw-cap-mark { background: var(--mw-accent); color: var(--mw-accent-ink); }
+/* the ring sits outside the mask, so draw it on the shell instead */
+[data-capsule="ticket-stub"] .mw-ev:is(.pinned, :focus-visible)::before { content: ""; position: absolute; inset: -1px 0; border-radius: 9px; box-shadow: 0 0 0 2px var(--mw-accent); pointer-events: none; }
+
+/* sizes */
+[data-capsule="ticket-stub"] .sz-short .mw-cap-mark { flex-direction: row; gap: 0; direction: ltr; }   /* hh:mm reads left to right in Arabic too */
+[data-capsule="ticket-stub"] .sz-short .mw-cap-hh,
+[data-capsule="ticket-stub"] .sz-short .mw-cap-mm { font-size: 11.5px; font-family: var(--mw-font); font-weight: 600; letter-spacing: 0; }
+[data-capsule="ticket-stub"] .sz-short .mw-cap-mm::before { content: ":"; }
+[data-capsule="ticket-stub"] .sz-short .mw-cap-icon,
+[data-capsule="ticket-stub"] .sz-short .mw-cap-meta { display: none; }
+[data-capsule="ticket-stub"] .sz-short .mw-cap-stamp { font-size: 9.5px; padding: 0 4px; }
+[data-capsule="ticket-stub"] :is(.sz-tall, .sz-xl) .mw-cap-dur { display: block; }
+[data-capsule="ticket-stub"] :is(.sz-tall, .sz-xl) .mw-cap-mark { justify-content: flex-start; padding-top: 7px; }
+[data-capsule="ticket-stub"] :is(.sz-tall, .sz-xl) .mw-cap-body { justify-content: flex-start; padding-top: 6px; }
+[data-capsule="ticket-stub"] .sz-xl .mw-cap-meta2 { display: flex; }
+@container (max-width: 96px) {
+  [data-capsule="ticket-stub"] .mw-cap { grid-template-columns: 1fr; -webkit-mask: none; mask: none; }
+  [data-capsule="ticket-stub"] .mw-cap-body { display: none; }
+  [data-capsule="ticket-stub"] .mw-cap-mark { border: 0; }
+  [data-capsule="ticket-stub"] .mw-cap-ini { display: block; font-size: 11px; font-weight: 600; opacity: .85; }
+  [data-capsule="ticket-stub"] .sz-short .mw-cap-ini { margin-inline-start: 5px; }
+  /* no room for the stamp: strike the stub instead */
+  [data-capsule="ticket-stub"] .s-noshow .mw-cap-stamp { display: none; }
+  [data-capsule="ticket-stub"] .s-noshow .mw-cap-mark { text-decoration: line-through; color: var(--mw-ink-3); }
+}
+
+/* radiology: short capsules keep the exam on the name line */
+[data-capsule="ticket-stub"] .sz-short.k-radiology .mw-cap-body { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; }
+[data-capsule="ticket-stub"] .sz-short.k-radiology .mw-cap-name { flex: 0 1 auto; }
+[data-capsule="ticket-stub"] .sz-short.k-radiology .mw-cap-meta { display: flex; flex: 0 1 auto; }
+/* keep text clear of the no-show stamp */
+[data-capsule="ticket-stub"] .s-noshow .mw-cap-body { padding-inline-end: 66px; }
+@container (max-width: 96px) { [data-capsule="ticket-stub"] .s-noshow .mw-cap-body { padding-inline-end: 8px; } }

@@ -1,0 +1,16 @@
+<!doctype html>
+<!--
+  Strict Content-Security-Policy page (R2): the shipped files under a policy without 'unsafe-inline'.
+  No inline script or style here either; csp.js mounts the calendar. Used by tests/e2e/csp.spec.js.
+  @author Alaaldeen Hammad
+  @copyright 2026 Alaaldeen Hammad
+  @license Apache-2.0
+-->
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'">
+<title>Mawid under a strict CSP</title>
+<link rel="stylesheet" href="../../../dist/mawid.min.css">
+</head><body>
+<div id="cal"></div>
+<script type="module" src="./csp.js"></script>
+</body></html>

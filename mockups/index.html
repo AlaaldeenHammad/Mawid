@@ -1,0 +1,521 @@
+<!doctype html>
+<!--
+  Mawid showcase: the management demo, built on the BUILT package (dist/), as a host loads it.
+
+  Everything inside the calendar is Mawid as it is today. Everything around it is host code a
+  hospital app would write: the header, the settings panel, the guided tour, the booking and
+  details forms, and the synthetic hospital (mockups/showcase-data.js). Nothing here
+  re-implements scheduling, so the page follows the library automatically; tests/e2e/showcase.spec.js
+  checks every control against the library's options.
+
+  URL options (for demos and tests): ?lang=ar &theme=dark &brand=navy &capsule=patient-coin
+  &create=modal &clinics=62 &tour=0 (closed) — any key of S below.
+
+  @author Alaaldeen Hammad
+  @copyright 2026 Alaaldeen Hammad
+  @license Apache-2.0
+-->
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mawid: scheduling showcase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600&family=Funnel+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- the built package, exactly as a host loads it (npm run build first) -->
+<link rel="stylesheet" href="../dist/mawid.min.css">
+<link rel="stylesheet" href="../dist/themes/classic-card.min.css">
+<link rel="stylesheet" href="../dist/themes/transit-line.min.css">
+<link rel="stylesheet" href="../dist/themes/patient-coin.min.css">
+<style>
+  /* ---------- host chrome (outside .mawid): the same "Clinical Calm" family, its own tokens ---------- */
+  :root {
+    --font: "Funnel Sans", "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
+    --font-display: "Funnel Display", "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
+    --page: #E8EEF0; --surface: #FFFFFF; --surface-2: #F1F5F6; --ink: #16262D; --ink-2: #44555D; --ink-3: #5C6C74;
+    --line: #D5DFE3; --accent: #0D7480; --accent-ink: #FFFFFF;
+    --shadow: 0 1px 2px rgb(16 38 45 / .06), 0 12px 32px -18px rgb(16 38 45 / .35);
+    --ease: cubic-bezier(.2, .7, .2, 1);
+  }
+  body.dark { --page: #0A1013; --surface: #121B1F; --surface-2: #182328; --ink: #DCE6E9; --ink-2: #A6B6BC; --ink-3: #8C9CA2; --line: #26343A; --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 12px 32px -18px rgb(0 0 0 / .8); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { display: grid; grid-template-rows: auto 1fr; font: 14px/1.45 var(--font); background: var(--page); color: var(--ink); }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* header */
+  .top { display: flex; align-items: center; gap: 14px; padding: 10px 18px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; margin-inline-end: 6px; }
+  .brand .mark { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink);
+    font: 600 20px/1 "IBM Plex Sans Arabic", var(--font-display); padding-bottom: 3px; box-shadow: inset 0 -3px 0 rgb(0 0 0 / .14); }
+  .brand b { font: 600 19px/1 var(--font-display); letter-spacing: -.02em; }
+  .brand small { display: block; font: 500 11.5px/1.2 var(--font); color: var(--ink-3); margin-top: 3px; }
+  .facts { display: flex; gap: 6px; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+  .facts li { font-size: 12px; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+  .facts li strong { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .facts li.live { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+  .facts li.live::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #2A8A4A; margin-inline-end: 6px; vertical-align: 1px; box-shadow: 0 0 0 3px rgb(42 138 74 / .18); }
+  .spacer { flex: 1; }
+  .btn { height: 34px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font-weight: 500;
+    transition: transform 120ms var(--ease), box-shadow 120ms var(--ease); }
+  .btn:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  .btn svg { width: 16px; height: 16px; }
+  .seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 2px; gap: 2px; flex-wrap: wrap; }
+  .seg button { border: 0; background: transparent; border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 12.5px; color: var(--ink-2); min-height: 28px; }
+  .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+
+  /* stage: calendar + settings */
+  .stage { display: grid; grid-template-columns: 1fr auto; gap: 14px; padding: 0 14px 14px; min-height: 0; }
+  #cal { min-width: 0; min-height: 0; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow), 0 0 0 1px var(--line); }
+  .settings { width: 320px; background: var(--surface); border-radius: 20px; box-shadow: var(--shadow), 0 0 0 1px var(--line); overflow: auto; padding: 6px 18px 18px; }
+  .settings[hidden] { display: none; }
+  .settings h2 { font: 600 17px var(--font-display); margin: 14px 0 2px; display: flex; align-items: center; }
+  .settings h2 button { margin-inline-start: auto; border: 0; background: none; cursor: pointer; color: var(--ink-3); padding: 4px; border-radius: 8px; }
+  .settings h3 { font: 600 12.5px var(--font); color: var(--ink-3); margin: 18px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .settings h3:first-of-type { border-top: 0; padding-top: 0; }
+  .row { display: grid; gap: 5px; margin-bottom: 11px; }
+  .row > span { font-size: 12.5px; color: var(--ink-2); }
+  .row small { color: var(--ink-3); font-size: 11.5px; }
+  .row input[type="color"] { width: 34px; height: 30px; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: var(--surface); cursor: pointer; }
+  .inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  /* guided tour */
+  .tour { position: fixed; z-index: 50; inset-block-end: 22px; inset-inline-end: 22px; width: min(400px, calc(100vw - 28px)); background: var(--surface); color: var(--ink);
+    border-radius: 18px; box-shadow: 0 24px 60px -20px rgb(10 30 36 / .45), 0 0 0 1px var(--line); overflow: hidden; animation: rise 320ms var(--ease); }
+  .tour[hidden] { display: none; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  .tour .bar { height: 4px; background: var(--surface-2); }
+  .tour .bar i { display: block; height: 100%; background: var(--accent); transition: width 280ms var(--ease); }
+  .tour .in { padding: 16px 18px 14px; }
+  .tour .step { font-size: 12px; color: var(--ink-3); display: flex; align-items: center; gap: 8px; }
+  .tour .step button { margin-inline-start: auto; border: 0; background: none; cursor: pointer; color: var(--ink-3); padding: 2px; border-radius: 6px; }
+  .tour h2 { font: 600 20px/1.2 var(--font-display); letter-spacing: -.015em; margin: 6px 0 10px; }
+  .tour .cmp { display: grid; gap: 8px; margin: 0 0 12px; }
+  .tour .cmp div { border-radius: 12px; padding: 9px 12px; font-size: 13px; }
+  .tour .cmp .was { background: var(--surface-2); color: var(--ink-2); }
+  .tour .cmp .now { background: color-mix(in srgb, var(--accent) 11%, var(--surface)); }
+  .tour .cmp b { display: block; font-size: 11.5px; font-weight: 600; margin-bottom: 2px; color: var(--ink-3); }
+  .tour .cmp .now b { color: color-mix(in srgb, var(--accent) 70%, var(--ink)); }
+  .tour .try { font-size: 12.5px; color: var(--ink-2); margin: 0 0 12px; }
+  .tour .nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .tour .nav .spacer { flex: 1; }
+  .tour ol { margin: 0 0 12px; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
+  .tour ol button { border: 0; background: none; padding: 3px 0; cursor: pointer; text-align: start; font-size: 12.5px; color: var(--ink-2); }
+  .tour ol button:hover { color: var(--accent); }
+  .tour ol span { color: var(--ink-3); font-variant-numeric: tabular-nums; margin-inline-end: 5px; }
+  .tour .status { font-size: 12px; color: var(--ink-2); background: var(--surface-2); border-radius: 10px; padding: 8px 10px; margin: 0 0 12px; }
+  .tour kbd, .keys kbd { font: 600 11px var(--font); background: var(--surface-2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; }
+  .keys { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 12.5px; margin: 0 0 12px; }
+
+  /* the host's forms inside Mawid's drawer or modal */
+  .form { display: grid; gap: 13px; }
+  .form label { display: grid; gap: 5px; font-size: 12.5px; color: var(--mw-ink-2); }
+  .form input, .form select, .form textarea { font: inherit; font-size: 14px; color: var(--mw-ink); background: var(--mw-surface); border: 1px solid var(--mw-line-strong); border-radius: 10px; padding: 8px 10px; }
+  .form .when { padding: 10px 12px; border-radius: 12px; background: var(--mw-accent-soft); color: var(--mw-ink); display: grid; gap: 2px; }
+  .form .when b { font-weight: 600; }
+  .form .when small { color: var(--mw-ink-2); }
+  .form .alts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .form .alts button { border: 1px solid var(--mw-line-strong); background: var(--mw-surface); border-radius: 999px; padding: 4px 10px; cursor: pointer; font: inherit; font-size: 12.5px; color: var(--mw-ink); display: inline-flex; gap: 6px; align-items: center; }
+  .form .alts button i { width: 8px; height: 8px; border-radius: 50%; background: var(--cc); }
+  .form .alts button[aria-pressed="true"] { border-color: var(--mw-accent); background: var(--mw-accent-soft); font-weight: 600; }
+  .form .err { color: var(--mw-bad); font-size: 12.5px; min-height: 1em; margin: 0; }
+  .form dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; margin: 0; }
+  .form dt { color: var(--mw-ink-3); }
+  .form dd { margin: 0; }
+
+  /* wide screens: the tour sits beside the open settings panel, not on it */
+  @media (min-width: 1101px) { body.has-settings .tour { inset-inline-end: 356px; } }
+  @media (max-width: 1100px) {
+    .settings { position: fixed; z-index: 55; inset-block: 64px 14px; inset-inline-end: 14px; }
+    .stage { grid-template-columns: 1fr; }
+    .facts li:nth-child(n+3) { display: none; }
+  }
+  @media (max-width: 640px) {
+    .top { padding: 8px 10px; gap: 8px; }
+    .facts { display: none; }
+    .stage { padding: 0 6px 6px; }
+    #cal { border-radius: 14px; }
+    .tour { inset-inline: 8px; inset-block-end: 8px; width: auto; }
+    .btn .lbl { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .tour { animation: none; } .btn, .tour .bar i { transition: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">م</span>
+    <span><b id="wordmark">Mawid</b><small id="tagline"></small></span>
+  </div>
+  <ul class="facts" id="facts" aria-label="About this demo"></ul>
+  <span class="spacer"></span>
+  <button class="btn primary" id="tourBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span class="lbl" id="tourLbl"></span></button>
+  <button class="btn" id="setBtn" type="button" aria-controls="settings" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="lbl" id="setLbl"></span></button>
+  <span class="seg" role="group" aria-label="Language / اللغة"><button type="button" data-k="lang" data-v="en">EN</button><button type="button" data-k="lang" data-v="ar" lang="ar">ع</button></span>
+</header>
+<main class="stage">
+  <div id="cal"></div>
+  <aside class="settings" id="settings" aria-labelledby="setTitle"></aside>
+</main>
+<section class="tour" id="tour" aria-live="polite" aria-label="Guided tour" hidden></section>
+
+<script type="module">
+  import { create, version } from '../dist/mawid.esm.min.js';
+  import { hospital, ACCESS } from './showcase-data.js';
+
+  // ---------------------------------------------------------------- settings (every one maps to a real Mawid option)
+  const S = {
+    lang: 'en', theme: 'light', brand: 'teal', accent: '', capsule: 'ticket-stub', hijri: 'off', digits: 'latn',
+    density: 'comfortable', now: 'veil', create: 'drawer', click: 'menu', resize: 'off', readonly: 'off',
+    clinics: '12', network: 'normal', tour: '1', settings: '0'
+  };
+  const qs = new URLSearchParams(location.search);
+  for (const k of Object.keys(S)) if (qs.has(k)) S[k] = qs.get(k);
+
+  /** host brand presets: Mawid CSS tokens (same values as examples/index.html) */
+  const BRANDS = {
+    teal: { light: { accent: '#0D7480' }, dark: { accent: '#3DB3AA' } },
+    navy: {
+      light: { accent: '#00538E', 'accent-ink': '#FFFFFF', paper: '#F2F3F5', surface: '#FFFFFF', 'surface-2': '#EDEDED', ink: '#2B313C', 'ink-2': '#3F4756', 'ink-3': '#5F6779', line: '#E0E3E9', 'line-strong': '#C9CED8' },
+      dark: { accent: '#00AAD8', 'accent-ink': '#00202B', paper: '#14171C', surface: '#1B1F25', 'surface-2': '#242932', ink: '#E6E8EE', 'ink-2': '#A3ABBD', 'ink-3': '#8F97A9', line: '#2A3039', 'line-strong': '#3A414C' }
+    },
+    slate: {
+      light: { accent: '#00538E', 'accent-ink': '#FFFFFF', paper: '#F8F9FF', surface: '#FFFFFF', 'surface-2': '#ECEEF4', ink: '#191C20', 'ink-2': '#43474E', 'ink-3': '#62666E', line: '#DFE2EB', 'line-strong': '#C3C6CF', bad: '#BA1A1A' },
+      dark: { accent: '#A1CAFD', 'accent-ink': '#003259', paper: '#111418', surface: '#1D2024', 'surface-2': '#272A2F', ink: '#E1E2E8', 'ink-2': '#C3C6CF', 'ink-3': '#8D9199', line: '#2B2F35', 'line-strong': '#43474E', bad: '#FFB4AB' }
+    },
+    ocean: { light: { accent: '#0C71A8', 'accent-ink': '#FFFFFF', now: '#E0B000' }, dark: { accent: '#5FB0DE', 'accent-ink': '#04202F', now: '#FDD91C' } }
+  };
+  const tokens = () => ({ ...BRANDS[S.brand][S.theme], ...(S.accent ? { accent: S.accent, 'accent-ink': '#FFFFFF' } : {}) });
+  const NETS = { normal: { latency: 120, fail: false }, slow: { latency: 1400, fail: false }, failing: { latency: 300, fail: true } };
+  const net = { ...NETS.normal };
+
+  // ---------------------------------------------------------------- words (host text; the calendar has its own)
+  const W = {
+    en: {
+      tagline: 'Scheduling package · live library', facts: (c, a) => [`<strong>${c}</strong> clinics`, `<strong>${a}</strong> synthetic appointments`, `Mawid <strong><bdi>${version}</bdi></strong>`, 'running from <strong><bdi>dist/</bdi></strong>'],
+      tour: 'Guided tour', settings: 'Settings', close: 'Close', setTitle: 'Demo settings',
+      groups: { look: 'Look', lang: 'Language and calendar', booking: 'Booking', data: 'Data and network' },
+      f: {
+        theme: ['Theme', { light: 'Light', dark: 'Dark' }], brand: ['Brand', { teal: 'Mawid', navy: 'Navy', slate: 'Slate', ocean: 'Ocean' }], accent: 'Custom accent',
+        capsule: ['Appointment capsule', { 'ticket-stub': 'Ticket stub', 'classic-card': 'Classic card', 'transit-line': 'Transit line', 'patient-coin': 'Patient coin' }],
+        density: ['Density', { comfortable: 'Comfortable', compact: 'Compact' }], now: ['Past time', { veil: 'Veil', line: 'Now line', none: 'None' }],
+        hijri: ['Hijri dates', { off: 'Off', secondary: 'Under the date', primary: 'Main' }], digits: ['Digits', { latn: '0123', arab: '٠١٢٣' }],
+        create: ['New appointment opens in', { drawer: 'Side drawer', modal: 'Centred modal' }], click: ['A click on an appointment', { menu: 'Opens the menu', card: 'Pins a card' }],
+        resize: ['Resize by dragging the edge', { off: 'Off', on: 'On' }], readonly: ['Read-only calendar', { off: 'Off', on: 'On' }],
+        clinics: ['Clinics', { 12: '12', 62: '62' }], network: ['Network', { normal: 'Normal', slow: 'Slow', failing: 'Failing' }]
+      },
+      hints: { create: 'Same form, same checks: only the presentation changes.', network: 'Failing shows how Mawid reports and recovers from a lost connection.' },
+      book: 'Book appointment', details: 'Appointment', save: 'Book', cancel: 'Cancel', del: 'Delete', name: 'Patient name', hrn: 'Hospital record number (HRN)',
+      type: 'Visit type', notes: 'Notes', need: 'Enter the patient name.', booked: n => `Booked ${n}`, deleted: n => `Deleted ${n}`, undo: 'Undo',
+      alsoFree: 'Also free at this time', overbook: 'Overbook: the slot is full', clinic: 'Clinic', when: 'Time', status: 'Status',
+      qa: { details: 'Details', cancel: 'Delete' },
+      t: { step: (i, n) => `Step ${i} of ${n}`, start: 'Start the tour', next: 'Next', back: 'Back', show: 'Show me', done: 'Finish', hide: 'Hide the tour', legacy: 'Legacy scheduler', mawid: 'Mawid', all: 'Highlights' }
+    },
+    ar: {
+      tagline: 'حزمة جدولة · المكتبة الفعلية', facts: (c, a) => [`<strong>${c}</strong> عيادة`, `<strong>${a}</strong> موعد تجريبي`, `موعد <strong><bdi>${version}</bdi></strong>`, 'تعمل من <strong><bdi>dist/</bdi></strong>'],
+      tour: 'جولة تعريفية', settings: 'الإعدادات', close: 'إغلاق', setTitle: 'إعدادات العرض',
+      groups: { look: 'المظهر', lang: 'اللغة والتقويم', booking: 'الحجز', data: 'البيانات والشبكة' },
+      f: {
+        theme: ['السمة', { light: 'فاتح', dark: 'داكن' }], brand: ['الهوية', { teal: 'موعد', navy: 'كحلي', slate: 'أردوازي', ocean: 'محيطي' }], accent: 'لون مخصص',
+        capsule: ['شكل الموعد', { 'ticket-stub': 'تذكرة', 'classic-card': 'بطاقة', 'transit-line': 'خط زمني', 'patient-coin': 'شارة المريض' }],
+        density: ['الكثافة', { comfortable: 'مريحة', compact: 'مضغوطة' }], now: ['الوقت الماضي', { veil: 'تظليل', line: 'خط الآن', none: 'بدون' }],
+        hijri: ['التاريخ الهجري', { off: 'إيقاف', secondary: 'تحت التاريخ', primary: 'رئيسي' }], digits: ['الأرقام', { latn: '0123', arab: '٠١٢٣' }],
+        create: ['يفتح الموعد الجديد في', { drawer: 'لوحة جانبية', modal: 'نافذة في الوسط' }], click: ['النقر على موعد', { menu: 'يفتح القائمة', card: 'يثبت بطاقة' }],
+        resize: ['تغيير المدة بسحب الطرف', { off: 'إيقاف', on: 'تشغيل' }], readonly: ['تقويم للعرض فقط', { off: 'إيقاف', on: 'تشغيل' }],
+        clinics: ['العيادات', { 12: '12', 62: '62' }], network: ['الشبكة', { normal: 'عادية', slow: 'بطيئة', failing: 'منقطعة' }]
+      },
+      hints: { create: 'النموذج والفحوصات نفسها: يتغير شكل العرض فقط.', network: '«منقطعة» تبيّن كيف يبلّغ موعد عن انقطاع الاتصال ويتعافى منه.' },
+      book: 'حجز موعد', details: 'الموعد', save: 'احجز', cancel: 'إلغاء', del: 'حذف', name: 'اسم المريض', hrn: 'رقم الملف الطبي',
+      type: 'نوع الزيارة', notes: 'ملاحظات', need: 'أدخل اسم المريض.', booked: n => `تم حجز ${n}`, deleted: n => `تم حذف ${n}`, undo: 'تراجع',
+      alsoFree: 'متاح في الوقت نفسه أيضاً', overbook: 'حجز إضافي: الفترة ممتلئة', clinic: 'العيادة', when: 'الوقت', status: 'الحالة',
+      qa: { details: 'تفاصيل', cancel: 'حذف' },
+      t: { step: (i, n) => `الخطوة ${i} من ${n}`, start: 'ابدأ الجولة', next: 'التالي', back: 'السابق', show: 'أرني', done: 'إنهاء', hide: 'إخفاء الجولة', legacy: 'نظام الجدولة الحالي', mawid: 'موعد', all: 'أبرز المزايا' }
+    }
+  };
+  const T = () => W[S.lang];
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const $ = id => document.getElementById(id);
+  const num = n => n.toLocaleString(S.digits === 'arab' ? 'ar-EG' : 'en-US');
+  const hm = w => w.slice(11, 16);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  /**
+   * resolves once the calendar has stopped scrolling with the flashed slot in view (at most 3 s).
+   * Checked on a timer, not on animation frames: a busy browser can pause its frames, and the smooth
+   * scroll with them, so a few unchanged frames don't mean the scroll is over.
+   */
+  const settled = async () => {
+    const b = document.querySelector('#cal .mw-body');
+    const inView = () => {
+      const f = cal.el.querySelector('.mw-flash');
+      if (!b || !f) return true;
+      const r = f.getBoundingClientRect(), v = b.getBoundingClientRect();
+      return r.top >= v.top - 1 && r.bottom <= v.bottom + 1;
+    };
+    let last = -1, still = 0;
+    for (let i = 0; i < 60 && (still < 4 || !inView()); i++) { await sleep(50); const t = b ? b.scrollTop : 0; still = t === last ? still + 1 : 0; last = t; }
+  };
+
+  // ---------------------------------------------------------------- the calendar
+  let H = null, cal = null;
+  /** Mawid options from the settings (the whole mapping, in one place) */
+  const options = () => ({
+    locale: S.lang, theme: S.theme, tokens: tokens(), capsuleTheme: S.capsule, hijri: S.hijri === 'off' ? false : S.hijri, digits: S.digits,
+    slotHeight: S.density === 'compact' ? 30 : 44, nowStyle: S.now, appointmentCreationMode: S.create, menuOnClick: S.click === 'menu',
+    drag: { move: true, resize: S.resize === 'on', create: true }, readonly: S.readonly === 'on',
+    legend: Object.values(ACCESS).map(a => ({ label: a[S.lang], color: a.color }))
+  });
+
+  /** (re)build the hospital and the calendar, keeping date, view, mode and clinics on screen */
+  function mount() {
+    const keep = cal && { date: cal.date, view: cal.view, mode: cal.mode, selection: cal.resources.selection(), active: cal.resources.active };
+    if (cal) cal.destroy();
+    H = hospital({ clinics: +S.clinics, lang: () => S.lang, net });
+    cal = create('#cal', {
+      label: S.lang === 'ar' ? 'مواعيد العيادات' : 'Clinic appointments',
+      resources: { groups: H.groups, items: H.resources }, provider: H.provider,
+      enableMultiMode: true, maxColumns: 6, firstHour: 7, lastHour: 18, workDays: [0, 1, 2, 3, 4],
+      picker: { storageKey: 'mawid.showcase.picker', info: (r, day) => { const w = new Date(day + 'T12:00').getDay(); return { off: w === 5 || w === 6, meta: r.shortName }; } },
+      active: keep && H.resources.some(r => r.id === keep.active) ? keep.active : H.resources[0].id,
+      ...(keep ? { date: keep.date, view: keep.view } : {}),
+      ...options()
+    });
+    window.cal = cal;   // for poking around in the console during a demo
+    wire();
+    if (keep && keep.mode === 'multi') {
+      cal.setMode('multi');
+      const ids = keep.selection.filter(id => H.resources.some(r => r.id === id));
+      if (ids.length) cal.resources.select(ids);
+    }
+    facts();
+  }
+
+  /** the host's side of Mawid: booking and details forms, quick actions, live numbers */
+  function wire() {
+    cal.on('createRequest', ctx => {
+      const t = T();
+      const clinics = cal.mode === 'multi' ? cal.resources.selection() : [ctx.resourceId];
+      // other clinics on screen where the same time is free (the library's own verdict, cal.check)
+      const alts = clinics.filter(id => id !== ctx.resourceId && (() => { const v = cal.check(id, ctx.start, ctx.end); return v.ok && !v.overbook; })());
+      let target = ctx.resourceId;
+      ctx.open({
+        title: t.book,
+        content: (body, h) => {
+          const name = id => cal.resources.get(id).name;
+          body.innerHTML = `<form class="form" novalidate>
+            <div class="when"><b id="where">${esc(name(target))}</b><span>${esc(ctx.day)} · ${hm(ctx.start)}–${hm(ctx.end)}${ctx.slots > 1 ? ` · ${num(ctx.slots)} ×` : ''}</span>${ctx.overbook ? `<small>${esc(t.overbook)}</small>` : ''}</div>
+            ${alts.length ? `<div><label>${esc(t.alsoFree)}</label><div class="alts">${[ctx.resourceId, ...alts].map(id => `<button type="button" data-alt="${esc(id)}" aria-pressed="${id === target}" style="--cc:${esc(cal.resources.get(id).color || 'var(--mw-accent)')}"><i aria-hidden="true"></i>${esc(cal.resources.get(id).shortName || name(id))}</button>`).join('')}</div></div>` : ''}
+            <label>${esc(t.name)}<input name="name" autocomplete="off" required></label>
+            <label>${esc(t.hrn)}<input name="hrn" inputmode="numeric" autocomplete="off"></label>
+            <label>${esc(t.type)}<select name="type">${Object.entries(ACCESS).map(([k, a]) => `<option value="${k}">${esc(a[S.lang])}</option>`).join('')}</select></label>
+            <label>${esc(t.notes)}<textarea name="notes" rows="2"></textarea></label>
+            <p class="err" role="alert"></p>
+            <button type="submit" hidden></button>
+          </form>`;
+          body.querySelector('form').onsubmit = e => { e.preventDefault(); h.el.querySelector('[data-id="save"]').click(); };
+          body.querySelectorAll('[data-alt]').forEach(b => b.onclick = () => {
+            target = H.resources.find(r => String(r.id) === b.dataset.alt).id;
+            body.querySelectorAll('[data-alt]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+            body.querySelector('#where').textContent = name(target);
+          });
+        },
+        actions: [
+          { id: 'cancel', label: t.cancel, run: h => h.close('cancel') },
+          { id: 'save', label: t.save, primary: true, run: h => {
+            const f = h.body.querySelector('form'), nm = f.name.value.trim();
+            if (!nm) { h.body.querySelector('.err').textContent = t.need; f.name.focus(); return; }
+            h.setBusy(true);
+            cal.events.add({ resourceId: target, start: ctx.start, end: ctx.end, title: nm, ref: f.hrn.value.trim(), type: f.type.value, notes: f.notes.value, status: ctx.overbook ? 'overbook' : 'scheduled' })
+              .then(() => { h.close('saved'); cal.toast(t.booked(nm), { tone: 'ok' }); })
+              .catch(() => h.setBusy(false));   // Mawid shows the failed-save message
+          } }
+        ]
+      });
+    });
+    cal.on('editRequest', ev => showDetails(ev));
+    cal.on('quickAction', (a, ev) => { if (a.id === 'details') showDetails(ev); else removeWithUndo(ev); });
+    cal.set({ quickActions: () => [{ id: 'details', label: T().qa.details, icon: 'edit' }, { id: 'cancel', label: T().qa.cancel, icon: 'cancel', danger: true }] });
+    for (const n of ['load', 'dataChange', 'modeChange', 'dateChange']) cal.on(n, () => requestAnimationFrame(facts));
+  }
+  function showDetails(ev) {
+    const t = T(), c = cal.resources.get(ev.resourceId);
+    cal.drawer.open({
+      title: t.details,
+      content: body => { body.innerHTML = `<div class="form"><dl>
+        <dt>${esc(t.name)}</dt><dd>${esc(ev.title)}</dd>${ev.ref ? `<dt>${esc(t.hrn)}</dt><dd>${esc(ev.ref)}</dd>` : ''}
+        <dt>${esc(t.clinic)}</dt><dd>${esc(c ? c.name : '')}</dd><dt>${esc(t.when)}</dt><dd>${esc(ev.start.slice(0, 10))} ${hm(ev.start)}–${hm(ev.end)}</dd></dl></div>`; },
+      actions: [{ id: 'delete', label: t.del, danger: true, run: h => { h.close('deleted'); removeWithUndo(ev); } }, { id: 'close', label: t.close, primary: true, run: h => h.close('close') }]
+    });
+  }
+  function removeWithUndo(ev) {
+    const t = T(), copy = { ...ev };
+    cal.events.remove(ev.id).then(() => cal.toast(t.deleted(ev.title), { action: { label: t.undo, run: () => { const { id, ...rest } = copy; cal.events.add(rest).catch(() => {}); } } })).catch(() => {});
+  }
+
+  // ---------------------------------------------------------------- header and settings panel
+  function facts() {
+    if (!H) return;
+    $('tagline').textContent = T().tagline;
+    $('wordmark').textContent = S.lang === 'ar' ? 'موعد' : 'Mawid';
+    $('facts').innerHTML = T().facts(num(H.counts.clinics), num(H.counts.appointments)).map((f, i) => `<li${i === 0 ? ' class="live"' : ''}>${f}</li>`).join('');
+  }
+  const seg = (k, labels) => `<span class="seg" role="group" aria-label="${esc(labels[0])}">${Object.entries(labels[1]).map(([v, l]) => `<button type="button" data-k="${k}" data-v="${esc(v)}" aria-pressed="${S[k] === v}">${esc(l)}</button>`).join('')}</span>`;
+  function renderSettings() {
+    const t = T(), f = t.f, row = (k, hint) => `<div class="row"><span>${esc(f[k][0])}</span>${seg(k, f[k])}${hint ? `<small>${esc(hint)}</small>` : ''}</div>`;
+    $('settings').innerHTML = `<h2 id="setTitle">${esc(t.setTitle)}<button type="button" data-act="hideSettings" aria-label="${esc(t.close)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
+      <h3>${esc(t.groups.look)}</h3>${row('theme')}${row('brand')}
+      <div class="row"><span>${esc(f.accent)}</span><span class="inline"><input type="color" id="accent" value="${esc(S.accent || tokens().accent)}" aria-label="${esc(f.accent)}"></span></div>
+      ${row('capsule')}${row('density')}${row('now')}
+      <h3>${esc(t.groups.lang)}</h3>${row('hijri')}${row('digits')}
+      <h3>${esc(t.groups.booking)}</h3>${row('create', t.hints.create)}${row('click')}${row('resize')}${row('readonly')}
+      <h3>${esc(t.groups.data)}</h3>${row('clinics')}${row('network', t.hints.network)}`;
+    $('settings').hidden = S.settings !== '1';
+    document.body.classList.toggle('has-settings', S.settings === '1');
+    $('setBtn').setAttribute('aria-expanded', String(S.settings === '1'));
+  }
+  function chrome() {
+    const t = T();
+    document.documentElement.lang = S.lang; document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
+    document.body.classList.toggle('dark', S.theme === 'dark');
+    document.body.style.setProperty('--accent', tokens().accent);
+    document.body.style.setProperty('--accent-ink', tokens()['accent-ink'] || '#FFFFFF');
+    $('tourLbl').textContent = t.tour; $('setLbl').textContent = t.settings;
+    document.querySelectorAll('.top [data-k="lang"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.lang)));
+    renderSettings(); facts(); renderTour();
+  }
+
+  /** apply one setting: Mawid options through cal.set(); language and data rebuild the calendar */
+  async function apply(k, v) {
+    S[k] = v;
+    if (k === 'lang' || k === 'clinics') mount();
+    else if (k === 'network') {
+      Object.assign(net, NETS[v]);
+      if (v === 'failing') cal.reload().catch(() => {}); else if (cal.failures().length) cal.retry().catch(() => {});
+    } else {
+      if (k === 'brand') S.accent = '';
+      cal.set(options());
+    }
+    chrome();
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.k && b.closest('.seg')) apply(b.dataset.k, b.dataset.v);
+    else if (b.dataset.act === 'hideSettings' || b.id === 'setBtn') { S.settings = S.settings === '1' ? '0' : '1'; renderSettings(); if (S.settings === '1') $('settings').querySelector('button').focus(); else $('setBtn').focus(); }
+    else if (b.id === 'tourBtn') { S.tour = '1'; tourAt = tourAt < 0 ? 0 : tourAt; renderTour(true); }
+  });
+  document.addEventListener('input', e => { if (e.target.id === 'accent') { S.accent = e.target.value; cal.set({ tokens: tokens() }); document.body.style.setProperty('--accent', S.accent); } });
+
+  // ---------------------------------------------------------------- guided tour: each step drives the real calendar
+  const first = n => H.resources.slice(0, n).map(r => r.id);
+  const L2 = (en, ar) => ({ en, ar });
+  const STEPS = [
+    { title: L2('Several clinics side by side', 'عدة عيادات جنباً إلى جنب'),
+      was: L2('One clinic on screen at a time; to compare, the clerk switches back and forth.', 'عيادة واحدة على الشاشة؛ وللمقارنة يتنقل الموظف بين العيادات.'),
+      now: L2('Multi-clinic mode shows up to six clinics for one day. The clerk’s own clinic stays pinned, and the booking form offers the other clinics free at the same time.', 'نمط العيادات المتعددة يعرض حتى ست عيادات ليوم واحد. تبقى عيادة الموظف مثبتة، ويقترح نموذج الحجز العيادات الأخرى المتاحة في الوقت نفسه.'),
+      run: async () => { await cal.setMode('multi'); cal.resources.select(first(4)); } },
+    { title: L2('Find any clinic in a keystroke', 'ابحث عن أي عيادة بضغطة زر'),
+      was: L2('A folding list of clinic groups, scanned by eye.', 'قائمة مجموعات تُفتح وتُغلق ويُبحث فيها بالنظر.'),
+      now: L2('Search as you type in English or Arabic (initials work too), favourites, recent clinics and “open today”. Press / from anywhere.', 'بحث فوري بالعربية أو الإنجليزية (والأحرف الأولى أيضاً)، المفضلة، آخر العيادات و«مفتوحة اليوم». اضغط / من أي مكان.'),
+      run: async () => { cal.picker.open(); cal.picker.focusSearch(); const i = cal.el.querySelector('.mwp-search input'); if (i) { i.value = S.lang === 'ar' ? 'جراحة' : 'surg'; i.dispatchEvent(new Event('input', { bubbles: true })); } },
+      leave: async () => { const i = cal.el.querySelector('.mwp-search input'); if (i && i.value) { i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); } } },
+    { title: L2('Capacity at a glance', 'السعة في لمحة'),
+      was: L2('Free places are found by opening slots one by one.', 'تُعرف الأماكن الشاغرة بفتح الفترات واحدة تلو الأخرى.'),
+      now: L2('Every day shows booked / capacity and overbooks; every slot shows its free places. The counts use the same rules as the current app, checked by tests against it.', 'يعرض كل يوم المحجوز من السعة والحجوزات الإضافية، وكل فترة أماكنها الشاغرة. تُحسب بالقواعد نفسها المستخدمة حالياً، وتتحقق منها اختبارات آلية.'),
+      run: async () => { if (cal.mode === 'multi') await cal.setMode('single'); await cal.setView('workweek'); cal.scrollToTime('08:00'); await sleep(250); cal.nextFree(); } },
+    { title: L2('Book several slots in one stretch', 'احجز عدة فترات بسحبة واحدة'),
+      was: L2('A longer visit is booked slot by slot.', 'الزيارة الأطول تُحجز فترة فترة.'),
+      now: L2('Drag down over free slots: Mawid checks every slot as you go and shows the length. Release to open the booking form.', 'اسحب للأسفل فوق الفترات الشاغرة: يفحص موعد كل فترة أثناء السحب ويعرض المدة. اترك الزر لفتح نموذج الحجز.'),
+      try: L2('Try it: press on a free slot and drag down.', 'جرّب: اضغط على فترة شاغرة واسحب للأسفل.'),
+      run: async () => { await cal.setView('day'); cal.scrollToTime('08:00'); await sleep(250); cal.nextFree(); } },
+    { title: L2('Your form, in a drawer or a modal', 'نموذجك في لوحة جانبية أو نافذة'),
+      was: L2('A fixed dialog.', 'نافذة ثابتة.'),
+      now: L2('The hospital chooses: a side drawer that keeps the calendar in view, or a centred modal. Same form, same checks, and unsaved changes are never lost by accident.', 'المستشفى يختار: لوحة جانبية تُبقي التقويم ظاهراً، أو نافذة في الوسط. النموذج والفحوصات نفسها، ولا تضيع التغييرات غير المحفوظة عن طريق الخطأ.'),
+      try: L2('Choose “New appointment” in the menu that opens.', 'اختر «موعد جديد» من القائمة التي تظهر.'),
+      run: async () => { await apply('create', 'modal'); const f = cal.nextFree(); if (!f) return; await settled();   // nextFree() scrolls the slot into view (and any scroll closes a menu), so open it after
+        const r = cal.el.querySelector('.mw-flash')?.getBoundingClientRect();
+        cal.openMenu({ resourceId: f.resourceId, start: f.start }, r ? { x: r.left + 12, y: r.bottom } : undefined); } },
+    { title: L2('Move with live checks', 'انقل الموعد مع فحص فوري'),
+      was: L2('Moves are checked after the drop.', 'يُفحص النقل بعد الإفلات.'),
+      now: L2('While dragging, the target turns green, amber (overbook) or red, with the new time and the reason. Nothing is saved until you drop.', 'أثناء السحب يتلوّن المكان بالأخضر أو الكهرماني (حجز إضافي) أو الأحمر، مع الوقت الجديد والسبب. لا يُحفظ شيء قبل الإفلات.'),
+      try: L2('Try it: drag an appointment to another time or day.', 'جرّب: اسحب موعداً إلى وقت أو يوم آخر.'),
+      run: async () => { await cal.setView('workweek'); cal.scrollToTime('09:00'); } },
+    { title: L2('Four appointment designs', 'أربعة تصاميم للمواعيد'),
+      was: L2('One fixed look.', 'شكل واحد ثابت.'),
+      now: L2('Ticket stub, classic card, transit line and patient coin: one setting, each readable at a glance and by screen readers.', 'تذكرة، بطاقة، خط زمني وشارة المريض: إعداد واحد، وكلها واضحة بنظرة ومقروءة لقارئ الشاشة.'),
+      run: async () => { for (const c of ['classic-card', 'transit-line', 'patient-coin', 'ticket-stub']) { await apply('capsule', c); await sleep(1100); } } },
+    { title: L2('Arabic first, with Hijri dates', 'العربية أولاً مع التاريخ الهجري'),
+      was: L2('Translated labels on a left-to-right layout.', 'تسميات مترجمة على تخطيط من اليسار لليمين.'),
+      now: L2('A true right-to-left calendar: mirrored layout, keys and gestures, Arabic or Latin digits, and Hijri dates under or instead of the Gregorian.', 'تقويم حقيقي من اليمين لليسار: تخطيط ومفاتيح وحركات معكوسة، أرقام عربية أو لاتينية، والتاريخ الهجري تحت الميلادي أو بدلاً منه.'),
+      run: async () => { S.hijri = 'secondary'; await apply('lang', S.lang === 'ar' ? 'en' : 'ar'); } },
+    { title: L2('Any hospital’s brand, light or dark', 'هوية أي مستشفى، فاتح أو داكن'),
+      was: L2('One built-in colour scheme.', 'نظام ألوان واحد مدمج.'),
+      now: L2('Brand colours are design tokens: navy, slate and ocean presets here, or any accent. Dark mode keeps every text readable (contrast checked).', 'الألوان رموز تصميم: هويات كحلي وأردوازي ومحيطي هنا، أو أي لون. الوضع الداكن يُبقي النصوص مقروءة (التباين مفحوص).'),
+      run: async () => { for (const b of ['navy', 'slate', 'ocean']) { await apply('brand', b); await sleep(900); } await apply('theme', 'dark'); await sleep(1100); await apply('theme', 'light'); await apply('brand', 'teal'); } },
+    { title: L2('Keyboard first', 'لوحة المفاتيح أولاً'),
+      was: L2('Mostly mouse-driven.', 'يعتمد غالباً على الفأرة.'),
+      now: L2('Every action works from the keyboard:', 'كل إجراء متاح من لوحة المفاتيح:'),
+      keys: [['T', L2('today', 'اليوم')], ['D W F', L2('day, week, work week', 'يوم، أسبوع، أيام العمل')], ['M', L2('single / multi-clinic', 'عيادة / عدة عيادات')], ['PgUp PgDn', L2('previous / next', 'السابق / التالي')], ['/', L2('search clinics', 'بحث العيادات')], ['← ↑ → ↓ Enter', L2('move between slots, open the menu', 'التنقل بين الفترات وفتح القائمة')]],
+      run: async () => { const c = cal.el.querySelector('.mw-ev'); if (c) c.focus(); } },
+    { title: L2('Calm on a bad network', 'هادئ عند ضعف الشبكة'),
+      was: L2('A lost connection can leave an empty or half-loaded screen.', 'انقطاع الاتصال قد يترك الشاشة فارغة أو محمّلة جزئياً.'),
+      now: L2('Mawid times out slow requests, retries reads, marks the days it couldn’t load and blocks booking on them, and reloads by itself when the connection returns.', 'يوقف موعد الطلبات البطيئة، ويعيد محاولة القراءة، ويعلّم الأيام التي تعذّر تحميلها ويمنع الحجز فيها، ويعيد التحميل تلقائياً عند عودة الاتصال.'),
+      try: L2('“Show me” cuts the network; “Next” restores it.', '«أرني» يقطع الشبكة؛ و«التالي» يعيدها.'),
+      run: async () => { await apply('network', 'failing'); }, leave: async () => { if (S.network !== 'normal') await apply('network', 'normal'); } },
+    { title: L2('Accessible and independent', 'سهل الوصول ومستقل'),
+      was: L2('Built on a third-party scheduler component.', 'مبني على مكوّن جدولة من طرف ثالث.'),
+      now: L2('Mawid is an independent package: no runtime dependencies, English and Arabic, every screen state checked with automated accessibility tests (axe). It is already being integrated into a hospital scheduling system.', 'موعد حزمة مستقلة: بلا اعتماديات تشغيل، بالعربية والإنجليزية، وكل حالة شاشة مفحوصة باختبارات وصول آلية (axe). ويجري دمجه الآن في نظام جدولة لمستشفى.'),
+      run: null }
+  ];
+  let tourAt = S.tour === '1' ? -1 : -2;   // -1: welcome, -2: closed
+  async function go(i) {
+    const cur = STEPS[tourAt];
+    if (cur && cur.leave) await cur.leave();
+    tourAt = i; renderTour(true);
+  }
+  function renderTour(focus) {
+    const el = $('tour'), t = T().t, L = S.lang;
+    if (S.tour !== '1' || tourAt === -2) { el.hidden = true; return; }
+    el.hidden = false;
+    const n = STEPS.length;
+    if (tourAt < 0) {
+      el.innerHTML = `<div class="bar"><i style="width:0"></i></div><div class="in">
+        <div class="step">${esc(T().tagline)}<button type="button" data-tour="close" aria-label="${esc(t.hide)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <h2>${L === 'ar' ? 'موعد: الجدولة كما يجب أن تكون' : 'Mawid: scheduling, the way clinics work'}</h2>
+        <p class="status">${L === 'ar' ? `الإصدار ${esc(version)}. المراحل 0–6 مكتملة (المحرك، الشبكة الزمنية، التفاعل، الواجهة، الموثوقية، الحزمة). المرحلة 7، الدمج في تطبيق مضيف، قيد التنفيذ والاختبار. كل ما تراه هنا يعمل في المكتبة الآن.` : `Version ${esc(version)}. Phases 0–6 are done (engine, time grid, interaction, shell, reliability, package). Phase 7, integration into a host application, is in progress and under test. Everything you see here works in the library today.`}</p>
+        <ol>${STEPS.map((s, i) => `<li><button type="button" data-tour="${i}"><span>${num(i + 1)}</span>${esc(s.title[L])}</button></li>`).join('')}</ol>
+        <div class="nav"><span class="spacer"></span><button class="btn primary" type="button" data-tour="0">${esc(t.start)}</button></div></div>`;
+    } else {
+      const s = STEPS[tourAt];
+      el.innerHTML = `<div class="bar"><i style="width:${((tourAt + 1) / n) * 100}%"></i></div><div class="in">
+        <div class="step">${esc(t.step(num(tourAt + 1), num(n)))}<button type="button" data-tour="close" aria-label="${esc(t.hide)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <h2>${esc(s.title[L])}</h2>
+        <div class="cmp"><div class="was"><b>${esc(t.legacy)}</b>${esc(s.was[L])}</div><div class="now"><b>${esc(t.mawid)}</b>${esc(s.now[L])}</div></div>
+        ${s.keys ? `<div class="keys">${s.keys.map(([k, d]) => `<span>${k.split(' ').map(x => `<kbd>${esc(x)}</kbd>`).join(' ')}</span><span>${esc(d[L])}</span>`).join('')}</div>` : ''}
+        ${s.try ? `<p class="try">${esc(s.try[L])}</p>` : ''}
+        <div class="nav"><button class="btn" type="button" data-tour="back">${esc(tourAt === 0 ? t.all : t.back)}</button><span class="spacer"></span>
+          ${s.run ? `<button class="btn" type="button" data-tour="run">${esc(t.show)}</button>` : ''}
+          <button class="btn primary" type="button" data-tour="next">${esc(tourAt === n - 1 ? t.done : t.next)}</button></div></div>`;
+    }
+    if (focus) (el.querySelector('h2') || el).setAttribute('tabindex', '-1'), el.querySelector('h2').focus({ preventScroll: true });
+  }
+  $('tour').addEventListener('click', async e => {
+    const b = e.target.closest('[data-tour]'); if (!b) return;
+    const a = b.dataset.tour;
+    if (a === 'close') { const cur = STEPS[tourAt]; if (cur && cur.leave) await cur.leave(); tourAt = -2; S.tour = '0'; renderTour(); $('tourBtn').focus(); }
+    else if (a === 'next') { if (tourAt === STEPS.length - 1) { await go(-1); } else await go(tourAt + 1); }
+    else if (a === 'back') await go(tourAt - 1);
+    else if (a === 'run') { b.disabled = true; try { await STEPS[tourAt].run(); } finally { if (b.isConnected) b.disabled = false; } }
+    else await go(+a);
+  });
+
+  // ---------------------------------------------------------------- start
+  Object.assign(net, NETS[S.network] || NETS.normal);
+  mount();
+  chrome();
+  window.showcase = { S, apply, options, net, steps: STEPS.length, go };   // for tests/e2e/showcase.spec.js
+</script>
+</body>
+</html>

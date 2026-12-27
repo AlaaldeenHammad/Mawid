@@ -1,0 +1,18 @@
+# Mawid: feature request form. @author Alaaldeen Hammad · @copyright 2026 Alaaldeen Hammad · @license Apache-2.0
+name: Feature request
+description: Something Mawid should do
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: "Check ROADMAP.md first: month and agenda views, recurring events and more are already planned."
+  - type: textarea
+    id: need
+    attributes: { label: What your users need to do, description: "The task at the desk, not the solution" }
+    validations: { required: true }
+  - type: textarea
+    id: today
+    attributes: { label: How you do it today, description: "Options, events or code you use now, if any" }
+  - type: textarea
+    id: idea
+    attributes: { label: What you'd suggest }
