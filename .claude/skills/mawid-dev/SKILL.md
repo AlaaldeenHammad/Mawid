@@ -5,7 +5,7 @@ description: Working on Mawid, the standalone scheduler library in this reposito
 
 # Mawid development
 
-Mawid is a zero-dependency ES-module scheduler (this repository; not published yet). Read `docs/principles.md` first. Two rules: keep familiar workflows familiar, and keep the core generic, with domain rules supplied by the host. No host application's code, data or internal documents belong here.
+Mawid is a zero-dependency ES-module scheduler (this repository; on npm as `@alaaldeen.hammad/mawid`). Read `docs/principles.md` first. Two rules: keep familiar workflows familiar, and keep the core generic, with domain rules supplied by the host. No host application's code, data or internal documents belong here.
 
 ## Where things are
 

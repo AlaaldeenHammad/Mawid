@@ -1,6 +1,6 @@
 # Mawid: Claude Code instructions
 
-Mawid (موعد) is a zero-dependency ES-module scheduler: a standalone, open-source library (Apache-2.0), to be published as `@alaaldeen.hammad/mawid`. Applications use it as a library, in place of dhtmlxScheduler-style schedulers; no application is built into it.
+Mawid (موعد) is a zero-dependency ES-module scheduler: a standalone, open-source library (Apache-2.0), published on npm as `@alaaldeen.hammad/mawid`. Applications use it as a library, in place of dhtmlxScheduler-style schedulers; no application is built into it.
 
 ## Where to start
 
@@ -27,7 +27,7 @@ Questions and comments are never approval. Never start the next phase until the 
 - **Read-only git is fine:** `status`, `diff`, `log`, `show`, `branch`.
 - **No host code here.** Don't copy code, data or internal documents from any application that uses Mawid into this repository, and don't name its private systems. Other repositories on this machine are read-only from this project unless the owner asks for a change there. `npm run scan` checks the repository against a term list kept outside it.
 - **Synthetic data only** (`fixtures/`). No patient data, tokens, passwords or access codes, in code, tests, docs or logs.
-- **Not published yet.** Don't publish or register the package; the owner releases it (`ROADMAP.md`, R6).
+- **Only the owner releases.** Don't publish the package, and don't create or push version tags; the steps are in `RELEASING.md`.
 
 ## Conventions
 
