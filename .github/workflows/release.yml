@@ -114,7 +114,7 @@ jobs:
         run: |
           tag=latest
           case "$VERSION" in *-*) tag=next ;; esac      # a pre-release (0.11.0-rc.1) never becomes "latest"
-          npm publish "$(ls release/*.tgz)" --provenance --access public --tag "$tag"
+          npm publish "./$(ls release/*.tgz)" --provenance --access public --tag "$tag"
 
   github-release:
     name: GitHub Release
