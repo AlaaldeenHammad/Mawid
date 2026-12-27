@@ -58,7 +58,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     container:
-      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
     env:
       HOME: /root   # Firefox refuses to start as root with another HOME
     strategy:
@@ -70,7 +70,7 @@ jobs:
       - run: npm ci
       - name: Playwright version (must match the container image)
         run: |
-          want="1.66.0"
+          want="1.66.1"
           have="$(node -p "require('@playwright/test/package.json').version")"
           if [ "$have" != "$want" ]; then echo "::error::@playwright/test is $have but the container image is v$want: update the image tag in .github/workflows/ci.yml and snapshots.yml"; exit 1; fi
       - run: npm run build
@@ -95,7 +95,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     container:
-      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
     env:
       HOME: /root
       NG_CLI_ANALYTICS: 'false'
@@ -132,7 +132,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     container:
-      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
     env:
       HOME: /root
     steps:
