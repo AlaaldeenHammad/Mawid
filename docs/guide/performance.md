@@ -23,7 +23,7 @@ Without the 4× slowdown, script times are about a quarter of these; frame times
 
 ## How it is checked
 
-- **On every change, in CI:** `npm run bench:smoke` runs the same scenarios 3 times on a shared CI machine and checks `bench/budgets.json`. Counts must be exact: 300 appointments drawn, 0 requests for a week already seen, nothing left behind after destroy. Times may be up to about 2.5 times the medians above, so only a large regression fails there; shared machines vary too much for more.
+- **On every change, in CI:** `npm run bench:smoke` runs the same scenarios 3 times on a shared CI machine and checks `bench/budgets.json`. Counts must be exact: 300 appointments drawn, 0 requests for a week already seen, nothing left behind after destroy. Times may be up to about 2.5 to 3 times the medians above, so only a large regression fails there; shared machines vary too much for more.
 - **Before a release:** `npm run bench` on the reference machine, compared with the last baseline (`bench/results/BASELINE-mawid.md` in git history).
 
 ## What a host can do
