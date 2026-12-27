@@ -4,6 +4,14 @@ All notable changes to Mawid. Format: [Keep a Changelog](https://keepachangelog.
 
 ## [Unreleased]
 
+### Site and tooling (the package's code is unchanged)
+- **A new home page** with four live calendars on the built package: resources side by side (a clinic, meeting rooms, a salon, courts), capacity, Arabic with Hijri dates, and themes, where the accent colours the page too. The site has Mawid's own mark, colours and fonts, served from the site.
+- A social preview image drawn from the real calendar (`site/social.mjs`). The README, the npm description and the keywords say what Mawid is in the words people search for.
+- **The site can be published between releases**: `.github/workflows/site.yml`, started by hand. It always shows the released library (`scripts/site-source.mjs`; `RELEASING.md`, part C).
+- **Search engines and link previews:** each page has its own title and description, a canonical address and social tags; the home page has structured data; the site has a sitemap (`site/.vitepress/seo.mjs`).
+- Every site build now checks its links, anchors, titles and sitemap (`site/check.mjs`).
+- Fixed: the **Showcase** link in the navigation, and each gallery page's link to its demo's code, led to a missing page.
+
 ## [0.10.0] - 2026-12-27
 
 The first public release, on npm with provenance (`@alaaldeen.hammad/mawid`). Mawid stays below 1.0 until a production pilot has run (`ROADMAP.md`): a minor version can still break things, and every break is listed here.

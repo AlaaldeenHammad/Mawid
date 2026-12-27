@@ -1,32 +1,32 @@
 ---
-layout: home
-hero:
-  name: Mawid
-  text: A scheduling calendar for appointment desks
-  tagline: Capacity-aware slots, several resources side by side, a key for every action, Arabic and right to left. No dependencies, no framework needed.
-  actions:
-    - theme: brand
-      text: Get started
-      link: /guide/getting-started
-    - theme: alt
-      text: See the gallery
-      link: /gallery/
-    - theme: alt
-      text: Try it
-      link: /playground
-features:
-  - title: Rules the screen keeps
-    details: Places per slot, overbooks with a daily limit, blocked time. One verdict drives clicks, drags and keys, so the screen never offers what the rules refuse.
-  - title: Built for slow networks
-    details: Loads per resource and day, caches, cancels what leaves the screen, retries, and saves optimistically with a clear message when the server says no.
-  - title: For everyone at the desk
-    details: Keyboard and screen readers, Arabic and right to left with Hijri dates, light and dark, your brand colour. Checked with axe in three browsers.
+layout: page
+pageClass: land-page
 ---
 
-<MawidDemo name="home" :height="600" />
+<Landing>
 
-```bash
-npm install @alaaldeen.hammad/mawid
+```js
+import { create } from '@alaaldeen.hammad/mawid';
+import '@alaaldeen.hammad/mawid/css';
+
+// load() and send() are your own fetch calls; they return JSON
+const cal = create('#calendar', {
+  resources: [
+    { id: 'derm', name: 'Dermatology', capacity: { perSlot: 2 } },
+    { id: 'xray', name: 'X-ray', slotMinutes: 20 }
+  ],
+  provider: {
+    // the days on screen, for the resources on screen
+    events: ({ resourceIds, from, to, signal }) =>
+      load(`/bookings?for=${resourceIds}&from=${from}&to=${to}`, { signal }),
+    // one change: added, moved, resized or edited
+    save: change => send('/bookings', change),
+    remove: booking => send(`/bookings/${booking.id}/cancel`)
+  }
+});
+
+// a click or a stretch over free time asks for your form
+cal.on('createRequest', ctx => openBookingForm(ctx));
 ```
 
-[Installation](guide/installation.md) · [Getting started](guide/getting-started.md) · [Recipes](guide/recipes.md)
+</Landing>

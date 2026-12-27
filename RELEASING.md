@@ -98,3 +98,20 @@ The private repository's history still holds text that must not go public, and i
 A version number can be published only once. If something is wrong after publishing, fix it and release the next patch; `npm deprecate @alaaldeen.hammad/mawid@x.y.z "<why>"` warns anyone who installs the broken one. A pre-release (`0.11.0-rc.1`) goes to the `next` tag, never `latest`.
 
 **1.0.0** comes after the production pilot (`ROADMAP.md`): two weeks without critical issues, the screen-reader pass with NVDA and VoiceOver (`docs/guide/accessibility-testing.md`), and the benchmark on a clinic PC.
+
+## C. The site, between releases
+
+A release publishes the site. For anything that shouldn't wait for one (the home page, a documentation fix):
+
+1. Merge the change to `main`, with CI green.
+2. GitHub → Actions → **Site** → Run workflow → branch `main` → Run workflow (`.github/workflows/site.yml`). It builds the site, runs its browser tests and deploys it. If a check fails, the live site stays as it was.
+
+**Which library it shows:** always the released one. If `src/` or `scripts/build.mjs` on `main` has changed since the last release tag, the library, guides, gallery, examples and showcase come from that tag, and only the home page, the playground page and `site/` from `main`. A guide fix then waits for the next release. To see which case applies: `node scripts/site-source.mjs` (it changes nothing).
+
+Don't start it while a release waits for approval: the two take turns, so it would wait too.
+
+**Google Search Console, once:**
+
+1. [search.google.com/search-console](https://search.google.com/search-console) → Add property → **URL prefix** → `https://alaaldeenhammad.github.io/Mawid/` (capital M).
+2. Verify with **HTML tag**: Google shows a `google-site-verification` value. It is public, not a secret; add it to the `head` list in `site/.vitepress/config.mjs`, publish the site, then press Verify.
+3. Sitemaps → enter `sitemap.xml` → Submit. This is needed: Google reads `robots.txt` only at the root of a host, and `alaaldeenhammad.github.io/` isn't this site.

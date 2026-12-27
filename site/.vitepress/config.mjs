@@ -11,6 +11,7 @@
 import { defineConfig } from 'vitepress';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { SITE, REPO, NPM, DESCRIPTIONS, pageMeta, pageHead, sitemapItems } from './seo.mjs';
 
 const here = (/** @type {string} */ p) => fileURLToPath(new URL(p, import.meta.url));
 const base = process.env.MAWID_SITE_BASE || '/';
@@ -21,7 +22,8 @@ const guide = (/** @type {string} */ text, /** @type {string} */ name) => ({ tex
 
 export default defineConfig({
   title: 'Mawid',
-  description: 'A scheduling calendar for appointment desks: capacity-aware slots, several resources side by side, keyboard and right to left. No dependencies.',
+  titleTemplate: ':title | Mawid JavaScript scheduler',
+  description: DESCRIPTIONS['index.md'],
   lang: 'en',
   base,
   srcDir: here('../../docs'),
@@ -29,7 +31,11 @@ export default defineConfig({
   outDir: here('../dist'),
   cacheDir: here('../.cache'),
   lastUpdated: false,
+  transformPageData: pageMeta,
+  transformHead: ctx => pageHead(ctx, version),
+  sitemap: { hostname: SITE, transformItems: sitemapItems },
   head: [
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}icon.svg` }],
     ['link', { rel: 'stylesheet', href: `${base}mawid/mawid.min.css` }],
     ...['classic-card', 'transit-line', 'patient-coin'].map(t => ['link', { rel: 'stylesheet', href: `${base}mawid/themes/${t}.min.css` }])
   ],
@@ -42,6 +48,13 @@ export default defineConfig({
         const html = plain ? plain(tokens, i, opts, env, self) : `<code>${md.utils.escapeHtml(tokens[i].content)}</code>`;
         return m && guides.has(m[1]) ? `<a href="${base}guide/${m[1]}.html">${html}</a>` : html;
       };
+      // the gallery pages link to their demo's file, which is on GitHub and not on the site
+      const open = md.renderer.rules.link_open || ((tokens, i, opts, _env, self) => self.renderToken(tokens, i, opts));
+      md.renderer.rules.link_open = (tokens, i, opts, env, self) => {
+        const m = /^(?:\.\/)?demos\/([\w-]+\.js)$/.exec(tokens[i].attrGet('href') || '');
+        if (m) tokens[i].attrSet('href', `${REPO}/blob/main/docs/gallery/demos/${m[1]}`);
+        return open(tokens, i, opts, env, self);
+      };
     }
   },
   themeConfig: {
@@ -49,7 +62,7 @@ export default defineConfig({
       { text: 'Guide', link: '/guide/getting-started' },
       { text: 'Gallery', link: '/gallery/' },
       { text: 'Playground', link: '/playground' },
-      { text: 'Showcase', link: `${base}showcase/mockups/index.html`, target: '_self' },
+      { text: 'Showcase', link: '/showcase/mockups/index.html', target: '_self' },
       { text: `v${version}`, link: '/guide/stability' }
     ],
     sidebar: {
@@ -69,6 +82,7 @@ export default defineConfig({
         { text: 'Beyond clinics', items: [['Meeting rooms', 'rooms'], ['A hair salon', 'salon'], ['Sports courts', 'courts']].map(([text, p]) => ({ text, link: `/gallery/${p}` })) }
       ]
     },
+    socialLinks: [{ icon: 'github', link: REPO, ariaLabel: 'GitHub' }, { icon: 'npm', link: NPM, ariaLabel: 'npm' }],
     search: { provider: 'local' },
     outline: { level: [2, 3] },
     footer: { message: 'Apache-2.0', copyright: 'Copyright 2026 Alaaldeen Hammad' }
