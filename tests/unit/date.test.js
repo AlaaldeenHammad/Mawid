@@ -121,6 +121,15 @@ describe('Intl, Hijri, digits', () => {
     expect(D.hijri(W('2027-02-08'), 'en', -1)).toMatchObject({ month: 8 });
     expect(D.hijri(W('2027-02-08'), 'ar').monthName).toMatch(/رمضان/);
   });
+  it('Hijri month names with a private code, and with a locale that has its own extension', () => {
+    for (const l of ['ar-x-clinic', 'ar-JO-u-nu-arab', 'ar-u-nu-latn-x-clinic']) expect(D.hijri(W('2027-02-08'), l).monthName, l).toMatch(/رمضان/);
+  });
+  it('an Intl extension goes before a private part and replaces one already there', () => {
+    expect(D.intlTag('ar', 'nu-arab')).toBe('ar-u-nu-arab');
+    expect(D.intlTag('ar-JO-u-ca-gregory-nu-latn', 'nu-arab')).toBe('ar-JO-u-nu-arab');
+    expect(D.intlTag('ar-x-clinic', 'nu-arab')).toBe('ar-u-nu-arab-x-clinic');
+    expect(D.intlTag('ar-JO-u-nu-latn-x-u-clinic', 'nu-arab')).toBe('ar-JO-u-nu-arab-x-u-clinic');
+  });
   it('Arabic-Indic digits both ways', () => {
     expect(D.digits('09:15')).toBe('٠٩:١٥');
     expect(D.digits('٠٩:١٥', 'latn')).toBe('09:15');

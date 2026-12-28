@@ -96,6 +96,15 @@ describe('capsules', () => {
     expect(el.getAttribute('style').replace(/\s/g, '')).toContain('--lc:rgb(1,2,3)');
     expect(el.querySelector('.mw-cap-hrn').textContent).toBe('HRN 123456');
   });
+  it('no reference: no label for it, on screen or spoken', () => {
+    for (const ref of [undefined, '']) {
+      const el = fromHTML(Capsules.render(ev({ ref }), ctx()));
+      expect(el.querySelector('.mw-cap-hrn')).toBeNull();
+      expect(el.textContent).not.toContain('HRN');
+      expect(el.getAttribute('aria-label')).toBe('Lina Haddad, 09:00–09:15, 15 min, Scheduled');
+      expect(el.querySelector('.mw-cap-range')).not.toBeNull();       // the time stays
+    }
+  });
   it('locked, fixed (exam) and draft capsules', () => {
     const locked = fromHTML(Capsules.render(ev({ status: 'referral' }), ctx()));
     expect(locked.classList.contains('locked')).toBe(true);
@@ -126,6 +135,18 @@ describe('language packs', () => {
     expect(pack('fr').dir).toBe('ltr');
     expect(pack('').ref).toBe('HRN');
     expect(pack('ar').min('5')).toBe('5 دقيقة');
+  });
+  it('a regional or private code is found in any case, and starts from its own language', () => {
+    register('ar-JO', { ref: 'رقم الموعد' });
+    for (const l of ['ar-JO', 'ar-jo', 'AR-jo']) expect(pack(l).ref, l).toBe('رقم الموعد');
+    expect(pack('ar-JO').dir).toBe('rtl');
+    expect(pack('ar-JO').min('5')).toBe('5 دقيقة');
+    expect(pack('ar-JO').days).toEqual(pack('ar').days);
+    expect(pack('ar').ref).toBe('رقم الملف');                         // the language itself is untouched
+    register('ar-jo', { now: 'حالا' });                               // the same code again: earlier strings stay
+    expect(pack('ar-JO')).toMatchObject({ ref: 'رقم الموعد', now: 'حالا' });
+    register('AR-x-Dental', { status: { walkin: 'x' } });
+    expect(pack('ar-x-dental').status).toEqual({ ...pack('ar').status, walkin: 'x' });
   });
   it('register adds or overrides strings', () => {
     register('ar', { ref: 'رقم المريض', status: { scheduled: 'محجوز' } });

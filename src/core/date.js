@@ -190,6 +190,20 @@ export function intl(locale, opts) {
 }
 
 /**
+ * **A LOCALE TAG WITH AN Intl EXTENSION**
+ * @description For the calendar and the digits. The extension replaces one already in the tag, and
+ *   goes before a private part: after `-x-`, Intl ignores everything ('ar-x-clinic-u-nu-arab' is plain 'ar').
+ * @param {string} locale  'ar', 'ar-JO-u-nu-latn', 'ar-x-clinic', ...
+ * @param {string} ext     'nu-arab', 'ca-islamic-umalqura', ...
+ * @return {string}
+ * @author Alaaldeen Hammad
+ */
+export function intlTag(locale, ext) {
+  const [, base, own = ''] = /** @type {RegExpExecArray} */ (/^(.*?)(?:-u-.*?)?(-x-.*)?$/i.exec(locale));
+  return `${base}-u-${ext}${own}`;
+}
+
+/**
  * **HIJRI DATE PARTS**
  * @description Umm al-Qura calendar through Intl (no data files). `adjust` shifts by whole
  *   days for local moon-sighting differences (`hijriAdjust`).
@@ -203,7 +217,7 @@ export function hijri(w, locale = 'en', adjust = 0) {
   const at = w + adjust * DAY;
   const num = intl('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(at);
   const get = (/** @type {string} */ t) => parseInt((num.find(p => p.type === t) || { value: '0' }).value, 10);
-  const monthName = intl(locale + '-u-ca-islamic-umalqura', { month: 'long' }).format(at);
+  const monthName = intl(intlTag(locale, 'ca-islamic-umalqura'), { month: 'long' }).format(at);
   return { day: get('day'), month: get('month'), year: get('year'), monthName };
 }
 

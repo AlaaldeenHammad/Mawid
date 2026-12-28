@@ -75,7 +75,7 @@ export const DESKS = [
  */
 export function desk(M, el, desk, look, narrow) {
   const day = comingDay();
-  M.locales.register(desk.locale, { ref: '', ...desk.words });     // these appointments carry no record number
+  M.locales.register(desk.locale, { ref: '', ...desk.words });     // no record number; 0.10.0 shows its label even so (fixed after it), and the site may run on 0.10.0
   const cal = M.create(el, {
     ...look, resources: desk.resources, enableMultiMode: true, defaultSelection: () => desk.resources.map((/** @type {any} */ r) => r.id),
     locale: desk.locale, view: 'day', date: day, firstHour: 9, lastHour: Number(desk.hours[1].slice(0, 2)), toolbar: false, slotHeight: desk.id === 'courts' ? 56 : desk.id === 'rooms' ? 44 : 36,
@@ -141,7 +141,7 @@ function week(/** @type {'ar'|'en'} */ lang, /** @type {string[]} */ statuses) {
 
 /** a work week in Arabic or English (@param {any} M @param {HTMLElement} el @param {any} look @param {any} words @param {boolean} narrow) */
 export function arabic(M, el, look, { lang, digits, hijri }, narrow) {
-  const code = lang === 'ar' ? 'ar-jo' : 'en-gb';      // a real region code: Intl writes the Hijri dates from it
+  const code = lang === 'ar' ? 'ar-jo' : 'en-gb';      // a region code: in 0.10.0 a private one (ar-x-…) writes Gregorian dates for Hijri ones
   M.locales.register(code, { ...M.locales.pack(lang), ref: '' });
   const cal = M.create(el, {
     ...look, locale: code, digits, hijri: hijri ? 'secondary' : false, ...week(lang, ['scheduled']), view: narrow ? 'day' : 'workweek',

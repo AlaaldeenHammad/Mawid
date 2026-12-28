@@ -36,7 +36,7 @@ In right-to-left, the whole layout mirrors: the time scale, the columns, the men
 import { create, locales } from '@alaaldeen.hammad/mawid';
 
 locales.register('en', {
-  ref: 'MRN',                                          // the label of the reference on capsules
+  ref: 'MRN',                                          // the label of the reference; not shown without one
   status: { walkin: 'Walk-in patient' },               // one entry of a group; the others stay
   reasons: { full: 'No room left in this slot.' }
 });
@@ -67,6 +67,24 @@ const cal = create('#cal', { locale: 'fr', resources: [{ id: 'R1' }], events: []
 - **Set `dir: 'rtl'`** for a right-to-left language (Hebrew, Persian, Urdu…). The copy of English is `'ltr'`.
 - **Strings with values are functions.** They receive values already formatted, with the right digits: `slots: n => …`, `booked: (a, b) => …`. Keep the same arguments in the same order.
 - **Groups merge one level deep:** `status`, `reasons`, `echo`, `menu`, `shell` and `picker`. Within them, give only the entries you change. `days`, `daysLong` and `months` are lists, so they are replaced whole.
+
+## Different words for one calendar
+
+A pack is shared by the whole page. To give one calendar its own words, register them under a private code: the language, `-x-`, and a name of your choice (letters and digits, up to 8 in each part).
+
+```js
+import { create, locales } from '@alaaldeen.hammad/mawid';
+
+locales.register('ar-x-dental', { ref: 'رقم الموعد' });    // the rest comes from 'ar'
+const cal = create('#cal', { locale: 'ar-x-dental', digits: 'arab', hijri: 'secondary', date: '2027-01-04', view: 'day', resources: [{ id: 'R1' }], events: [] });
+cal.flush();
+console.log(cal.el.getAttribute('dir'));               // 'rtl'
+console.log(cal.el.querySelector('.hij').textContent); // '٢٦ رجب'
+```
+
+- **It starts as a copy of its language**, so give only the strings that differ. A regional code (`ar-JO`) works the same way. Later changes to `'ar'` don't reach the copy: make them first.
+- **Upper or lower case makes no difference:** `ar-JO` and `ar-jo` are one code.
+- **Dates and digits follow the language before `-x-`**, Hijri dates included.
 
 ## What a pack holds
 

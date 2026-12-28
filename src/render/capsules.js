@@ -139,7 +139,8 @@ export function renderParts(ev, ctx) {
   const cls = ['mw-ev', 's-' + m.status, sizeClass(ctx.height || 0, ctx.theme), m.slots > 1 ? 'multi' : 'one',
     m.locked ? 'locked' : '', m.fixed ? 'fixed' : '', m.kind ? 'k-' + m.kind : '', ctx.selected ? 'pinned' : '', ctx.extraClass || ''].filter(Boolean).join(' ');
   const vars = `--slots:${m.slots};--fill:${Math.max(0, Math.min(100, ctx.fill || 0))}%;${ev.color ? `--lc:${esc(ev.color)};` : ''}`;
-  const metaLeft = draft ? '' : m.exam ? `<span class="mw-cap-exam">${esc(m.exam)}</span>`
+  // no reference: no label either
+  const metaLeft = draft ? '' : m.exam ? `<span class="mw-cap-exam">${esc(m.exam)}</span>` : !m.ref ? ''
     : `<span class="mw-cap-hrn"><span class="mw-cap-hrn-l">${esc(L.ref)} </span>${esc(m.ref)}</span>`;
   const open = `<div class="${cls}" ${draft ? 'aria-hidden="true"' : `tabindex="0" role="button" data-id="${esc(m.id)}" aria-label="${esc(m.aria)}"`} data-s="${ctx.style || ''};${vars}">`;
   const inner = '<div class="mw-cap">'

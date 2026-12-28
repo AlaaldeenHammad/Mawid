@@ -4,7 +4,16 @@ All notable changes to Mawid. Format: [Keep a Changelog](https://keepachangelog.
 
 ## [Unreleased]
 
-### Site and tooling (the package's code is unchanged)
+### Fixed
+- **An appointment without a reference no longer shows the empty label** ("HRN" in English). The spoken label was already right.
+- **Private language codes keep their calendar and digits.** With a code such as `ar-x-clinic`, Hijri dates were written as Gregorian ones in the day headers, the title and the mini calendar, and a language without its own day names lost Arabic-Indic digits. `date.hijri()` had the same fault in its month name, and threw for a locale with its own extension (`ar-JO-u-nu-arab`).
+- **Wording registered for a code with capitals is no longer ignored.** `locales.register('ar-JO', …)` had no effect; codes now ignore case, and `locales.codes()` lists them in lower case.
+- **A regional or private code starts from its own language, not from English:** `ar-JO` and `ar-x-clinic` take the Arabic strings, names and direction you don't give. Packs that already copy `...locales.pack('ar')` work as before.
+
+### Documentation
+- `docs/guide/localisation.md`: how to give one calendar its own words with a private code.
+
+### Site and tooling
 - **A new home page** with four live calendars on the built package: resources side by side (a clinic, meeting rooms, a salon, courts), capacity, Arabic with Hijri dates, and themes, where the accent colours the page too. The site has Mawid's own mark, colours and fonts, served from the site.
 - A social preview image drawn from the real calendar (`site/social.mjs`). The README, the npm description and the keywords say what Mawid is in the words people search for.
 - **The site can be published between releases**: `.github/workflows/site.yml`, started by hand. It always shows the released library (`scripts/site-source.mjs`; `RELEASING.md`, part C).
