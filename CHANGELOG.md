@@ -4,6 +4,10 @@ All notable changes to Mawid. Format: [Keep a Changelog](https://keepachangelog.
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-28
+
+Fixes for references, Hijri dates and language codes. Nothing to change in a host's code, unless it registered a regional or private code and relied on getting English for the strings it left out.
+
 ### Fixed
 - **An appointment without a reference no longer shows the empty label** ("HRN" in English). The spoken label was already right.
 - **Private language codes keep their calendar and digits.** With a code such as `ar-x-clinic`, Hijri dates were written as Gregorian ones in the day headers, the title and the mini calendar, and a language without its own day names lost Arabic-Indic digits. `date.hijri()` had the same fault in its month name, and threw for a locale with its own extension (`ar-JO-u-nu-arab`).
