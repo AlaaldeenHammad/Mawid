@@ -35,7 +35,7 @@ import { rulesFor, usageAt, check as checkRange, nearestFree } from './layout.js
 import { MawidError } from './errors.js';
 import * as D from './date.js';
 
-export const VERSION = '0.10.0';   // kept equal to package.json by tests/contract
+export const VERSION = '0.10.1';   // kept equal to package.json by tests/contract
 
 /**
  * @typedef {string|number} Id

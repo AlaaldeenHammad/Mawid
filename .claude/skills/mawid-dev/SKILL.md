@@ -114,6 +114,9 @@ Browser tests and the bench start their own static server (`scripts/serve.mjs`, 
   - CI's Playwright container tag and `@playwright/test` go up in the same pull request (`ci.yml`, `snapshots.yml`, `release.yml`).
   - Smoke times depend on the runner's processor: the same code took 263 to 405 ms for `navigate-nextweek`. Compare the processor line of several runs before calling a small overrun a regression.
 - **Site tests:** VitePress writes `document.title` while it starts. Wait for something drawn after that (the playground's `.cm-content`) before changing page state.
+- **Site styles are global:** VitePress uses plain class names (`.check` is its dark-mode switch). Scope every home page rule under `.land`, and give hidden radio inputs a `position: relative` label, or they widen the page.
+- **Intl ignores everything after `-x-`:** add a calendar or digits to a locale only with `intlTag()` (`src/core/date.js`), never by appending `-u-…`.
+- **The home page must also work on the last release:** `scripts/site-source.mjs` can build it on that library. A workaround in `landing/scenes.js` stays until the release that has the fix.
 - **Rare races:** a stress run that passes proves little when the failure is 1 in 160. Force the race in a throwaway test (delay the scripts with `page.route`), and check that it fails without the fix and passes with it.
 - **Two browser runs at once:** start `scripts/serve.mjs` yourself and give each run its own `--output`; otherwise the first run to finish stops the shared server, and each run clears the other's results. Don't rebuild `dist/` while browser tests use it.
 

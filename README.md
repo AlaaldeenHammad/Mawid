@@ -1,6 +1,10 @@
 # Mawid (موعد)
 
-**A scheduling calendar for appointment desks.** Day, work week and week views. One clinic, or several side by side. Slots that know their capacity. Drag to move, stretch to book, and a key for every action. Arabic and right to left, with Hijri dates. No runtime dependencies, and no framework needed.
+**An open-source JavaScript scheduler for appointments and bookings.** Show clinics, meeting rooms, stylists or courts side by side, with slots that know how many bookings they take. Drag to move, stretch to book, and a key for every other action. Arabic and right to left, with Hijri dates. No runtime dependencies, and no framework needed.
+
+[![Mawid: four clinics side by side in one calendar](site/static/social.png)](https://alaaldeenhammad.github.io/Mawid/)
+
+[Live examples](https://alaaldeenhammad.github.io/Mawid/) · [Playground](https://alaaldeenhammad.github.io/Mawid/playground.html) · [Getting started](https://alaaldeenhammad.github.io/Mawid/guide/getting-started.html) · [npm](https://www.npmjs.com/package/@alaaldeen.hammad/mawid)
 
 ```js
 import { create } from '@alaaldeen.hammad/mawid';
@@ -17,8 +21,6 @@ cal.on('createRequest', ctx => openBookingForm(ctx));   // a click or a stretch 
 ```
 
 **Status:** `0.10`, a public beta. 1.0 comes after the first production pilot (`ROADMAP.md`). Until then a minor version can break things, and every break is listed in `CHANGELOG.md`.
-
-**Documentation, gallery and playground:** https://alaaldeenhammad.github.io/Mawid/
 
 ## Features
 

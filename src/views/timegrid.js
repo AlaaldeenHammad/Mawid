@@ -197,7 +197,7 @@ export function createTimeGrid(root, engine, mount = root) {
   const now = () => { const f = engine.get('now'); return D.toWall(f ? f() : new Date()); };
   const locBase = () => String(engine.get('locale')).split('-u-')[0];
   /** a locale tag with the digit system (and the Hijri calendar when asked) */
-  const loc = (/** @type {boolean} */ hij) => `${locBase()}-u-${hij ? 'ca-islamic-umalqura-' : ''}nu-${engine.get('digits')}`;
+  const loc = (/** @type {boolean} */ hij) => D.intlTag(locBase(), `${hij ? 'ca-islamic-umalqura-' : ''}nu-${engine.get('digits')}`);
   const L = () => langPack(locBase());
   /** formatters for the current language and digits, rebuilt only when those change */
   let fmtKey = '';

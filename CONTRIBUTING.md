@@ -34,7 +34,7 @@ npm run bench:smoke            # CI's check: bench/budgets.json, 3 runs; exits 1
 npm run serve                  # the static server alone: http://localhost:4173/examples/index.html
 npm run site:install           # the site's tools (VitePress, CodeMirror), in site/ with their own lockfile
 npm run site:dev               # build, then the site with live reload: http://localhost:5173/
-npm run site:build             # build, then the static site in site/dist/
+npm run site:build             # build, then the static site in site/dist/, then its checks (site/check.mjs: links, titles, sitemap)
 MAWID_SITE_BASE=/site/dist/ npm run --prefix site build   # the site for the browser tests (tests/e2e/site.spec.js)
 npm run release                # every gate before a tag (RELEASING.md); prints the tag commands, never runs them
 ```
@@ -64,9 +64,10 @@ Before sending a change: `npm run check`, `npm run contract`, `npm run size`, `n
 | `tests/contract` | The public surface, the guides, the package contents and a TypeScript consumer |
 | `tests/e2e` | Playwright in Chromium, Firefox and WebKit, with axe |
 | `docs/gallery/` | The gallery: one page per feature, and `demos/*.js`, the code each page runs and shows |
-| `site/` | The documentation site (VitePress): its config, the demo runner and the playground. Its own `package.json`; it reads `docs/` and loads `dist/` |
+| `site/` | The documentation site (VitePress): its config, the home page (`.vitepress/theme/landing/`; its calendars are in `scenes.js`), the demo runner and the playground. `static/` holds the icon and the preview image (`npm run --prefix site social` draws it again). Its own `package.json`; it reads `docs/` and loads `dist/` |
 | `bench/` | The benchmark harness, its results, and `budgets.json` for the CI smoke run (`docs/guide/performance.md`) |
-| `scripts/` | `build.mjs`, `size.mjs`, `serve.mjs`, `scan-terms.mjs`; for releases `release.mjs`, `reproducible.mjs`, `verify-published.mjs`, `release-notes.mjs` |
+| `scripts/` | `build.mjs`, `size.mjs`, `serve.mjs`, `scan-terms.mjs`; for releases `release.mjs`, `reproducible.mjs`, `verify-published.mjs`, `release-notes.mjs`; for the site `site-source.mjs` |
+| `.github/workflows/site.yml` | Publishes the site between releases, started by hand (`RELEASING.md`, part C) |
 | `.github/workflows/release.yml` | Runs on a `v*` tag: the checks, then publishing after the owner's approval (`RELEASING.md`) |
 
 ## How the pieces fit
@@ -84,4 +85,5 @@ Before sending a change: `npm run check`, `npm run contract`, `npm run size`, `n
 | Something drawn or clicked | A DOM test (`tests/dom`) |
 | A gesture, focus or layout in a real browser | An e2e test (`tests/e2e`) |
 | A public name | The contract tests catch a missing guide entry; add an example if it teaches something |
+| A documentation page | A description in `site/.vitepress/seo.mjs`; the site build stops without one |
 | A user-visible feature | A gallery demo (`docs/gallery/demos/<name>.js` and its page); `tests/e2e/site.spec.js` runs every demo |

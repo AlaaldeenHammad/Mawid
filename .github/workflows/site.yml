@@ -1,0 +1,84 @@
+# Mawid site, between releases: publishes the home page, documentation fixes and site changes without
+# a library release. The owner starts it by hand: Actions → Site → Run workflow, on main. RELEASING.md,
+# part C. (A release publishes the site by itself: release.yml.)
+#   1. build    the site from main, or, when the library on main is ahead of the last release, with the
+#               library, guides and gallery of that release (scripts/site-source.mjs); then its checks
+#               and browser tests;
+#   2. deploy   to GitHub Pages.
+# It shares the "release" group with release.yml: a site run and a release never overlap, so an older
+# site can't replace a newer one.
+# @author Alaaldeen Hammad · @copyright 2026 Alaaldeen Hammad · @license Apache-2.0
+name: Site
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build and test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0   # the release tags, to compare with
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            site/package-lock.json
+      - run: npm ci
+      - run: npm ci --prefix site
+      - name: Only the released library goes on the site
+        run: node scripts/site-source.mjs --apply | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash   # with pipefail: a refusal stops the run
+      - name: The library, and the site for the browser tests
+        env:
+          MAWID_SITE_BASE: /site/dist/
+        run: npm run site:build
+      - run: npx playwright install --with-deps
+      - name: The site's browser tests in Chromium, Firefox and WebKit
+        run: npx playwright test tests/e2e/site.spec.js tests/e2e/landing.spec.js
+      - name: The site for GitHub Pages (its links and search tags are checked by the build)
+        env:
+          MAWID_SITE_BASE: /${{ github.event.repository.name }}/
+        run: npm run --prefix site build
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site/dist
+      - name: Upload the report
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  deploy:
+    name: site on GitHub Pages
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

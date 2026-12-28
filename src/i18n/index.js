@@ -214,14 +214,16 @@ export function pack(locale) {
 
 /**
  * **ADD OR OVERRIDE A LANGUAGE**
- * @description Missing strings fall back to the existing pack of that language, then English.
+ * @description Codes ignore case ('ar-JO' is 'ar-jo'). Missing strings come from the pack already under
+ *   that code, then from its language ('ar' for 'ar-JO' and 'ar-x-clinic'), then from English.
  *   A new language never takes English day and month names: without its own, Intl writes them.
  * @param {string} code
  * @param {Partial<Pack>} strings
  * @author Alaaldeen Hammad
  */
 export function register(code, strings) {
-  let base = PACKS[code];
+  const key = String(code).toLowerCase();                 // as pack() looks it up
+  let base = PACKS[key] || PACKS[key.split('-')[0]];
   if (!base) {
     // a new language starts from English, but not from its day and month names: without names
     // of its own, dates are written by Intl in that language
@@ -232,8 +234,8 @@ export function register(code, strings) {
   /** @type {any} */
   const out = { ...base, ...strings };
   for (const k of ['status', 'reasons', 'echo', 'menu', 'shell', 'picker']) out[k] = { .../** @type {any} */ (base)[k], .../** @type {any} */ (strings)[k] };
-  PACKS[code] = out;
+  PACKS[key] = out;
 }
 
-/** registered language codes */
+/** registered language codes, in lower case */
 export const codes = () => Object.keys(PACKS);

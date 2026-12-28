@@ -105,7 +105,7 @@ const cal = create('#cal', {
 });
 ```
 
-Change the label of the reference ("HRN" in English) with `locales.register('en', { ref: 'MRN' })` (`localisation.md`). Values are escaped. For the hover card, `templates.hoverCard` returns markup that *you* escape (`security.md`).
+Change the label of the reference ("HRN" in English) with `locales.register('en', { ref: 'MRN' })` (`localisation.md`). An appointment without a reference shows no label. Values are escaped. For the hover card, `templates.hoverCard` returns markup that *you* escape (`security.md`).
 
 ## Add an item to the menu
 

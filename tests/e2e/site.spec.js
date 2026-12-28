@@ -5,7 +5,8 @@
  *   - guides render, and `name.md` mentions link to their pages;
  *   - the playground runs its starter, runs edited code, and a copied link opens the same code;
  *   - the preview is sandboxed: it can't reach the page or its storage;
- *   - the showcase runs from the site;
+ *   - the showcase runs from the site, and the navigation's link reaches it;
+ *   - titles stay right after moving between pages (the head tags themselves: site/check.mjs, in every build);
  *   - axe: no serious or critical findings on the home page, a gallery page and the playground.
  *
  * Needs the site built for this server's path:
@@ -43,8 +44,8 @@ test('home page: the live demo runs on the built package', async ({ page }) => {
   const mawid = page.waitForRequest(r => r.url().endsWith(`${BASE}mawid/mawid.esm.min.js`));
   await page.goto(BASE);
   await mawid;
-  await expect(page.locator('.mw-demo[data-demo="home"] .mawid')).toBeVisible();
-  await expect(page.locator('.mw-demo-error')).toHaveCount(0);
+  await expect(page.locator('.live[data-live="desk"] .mawid')).toBeVisible();
+  await expect(page.locator('.live-failed')).toHaveCount(0);
   expect(problems).toEqual([]);
 });
 
@@ -138,6 +139,20 @@ test('the showcase runs from the site, on its copy of dist/', async ({ page }) =
   await page.waitForFunction(() => window.cal && !window.cal.isLoading);
   await expect(page.locator('.mawid')).toBeVisible();
   expect(problems.filter(p => !/fonts\.g/.test(p))).toEqual([]);
+});
+
+test('the navigation reaches the showcase', async ({ page }) => {
+  await page.goto(BASE);
+  await page.getByRole('navigation', { name: 'Main Navigation' }).getByRole('link', { name: 'Showcase' }).click();
+  await expect(page).toHaveURL(/\/site\/dist\/showcase\/mockups\/index\.html/);
+  await expect(page.locator('.mawid').first()).toBeVisible();
+});
+
+test('titles: the home page says what Mawid is, and pages opened from it name themselves', async ({ page }) => {
+  await page.goto(BASE);
+  await expect(page).toHaveTitle('Mawid: JavaScript appointment scheduler and booking calendar');
+  await page.getByRole('navigation', { name: 'Main Navigation' }).getByRole('link', { name: 'Guide' }).click();
+  await expect(page).toHaveTitle('Getting started | Mawid JavaScript scheduler');
 });
 
 for (const path of ['', 'gallery/capacity.html', 'playground.html']) {

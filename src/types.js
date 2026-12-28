@@ -37,7 +37,7 @@
  * @property {string} end             wall string (exclusive)
  * @property {string} [title]
  * @property {string} [status]        e.g. 'scheduled', 'arrived', 'noshow', 'referral'
- * @property {string} [ref]           a reference shown and read out (e.g. a medical record number)
+ * @property {string} [ref]           a reference shown and read out after its label (e.g. a medical record number); without one, neither shows
  * @property {string} [exam]          a second line (e.g. a radiology exam)
  * @property {boolean} [readonly]
  * @property {boolean} [movable]      false: can't be dragged to another time

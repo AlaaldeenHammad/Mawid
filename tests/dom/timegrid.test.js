@@ -6,7 +6,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { create } from '../../src/create.js';
 import { createFakeProvider, tick } from '../../fixtures/fake-provider.js';
-import { register } from '../../src/i18n/index.js';
+import { pack, register } from '../../src/i18n/index.js';
 
 const DAY = '2026-12-14';               // a Monday
 const NOW = () => `${DAY}T10:20`;
@@ -172,6 +172,19 @@ describe('time grid', () => {
     cal.set({ dir: 'ltr', hijri: 'primary' }); cal.flush();
     expect(cal.el.getAttribute('dir')).toBe('ltr');
     expect($('.mw-head-cell.today .hij').textContent).toMatch(/١٤/);  // Gregorian moves under the Hijri day
+  });
+  it('a private language code keeps the Hijri calendar and the digits', () => {
+    register('ar-x-clinic', { ...pack('ar'), ref: 'رقم الموعد' });
+    const { cal, $ } = make({ locale: 'ar-x-clinic', digits: 'arab', hijri: 'secondary', toolbar: true });
+    const hijri = /** @type {HTMLElement} */ ($('.mw-head-cell.today .hij')).textContent;
+    const title = /** @type {HTMLElement} */ ($('.mw-toolbar')).textContent;
+    cal.set({ locale: 'ar' }); cal.flush();
+    expect(hijri).toBe(/** @type {HTMLElement} */ ($('.mw-head-cell.today .hij')).textContent);   // the same as plain Arabic
+    expect(hijri).toMatch(/رجب|جمادى/);
+    expect(title).toMatch(/رجب|جمادى/);
+    register('ur-x-clinic', { dir: 'rtl' });                          // no name lists: Intl writes the times too
+    cal.set({ locale: 'ur-x-clinic' }); cal.flush();
+    expect($('.mw-head-cell.today .dnum').textContent).toBe('١٤');
   });
   it('multi-clinic day: one column per clinic, clinic headers, each with its own slot lines', async () => {
     const { cal, $, $$ } = make({ enable_multi_mode: true });

@@ -44,10 +44,10 @@ import { create, type MawidOptions } from '@alaaldeen.hammad/mawid';
 Every version on npm is also on jsDelivr and unpkg. Pin the version, so a new release can't change your page:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@alaaldeen.hammad/mawid@0.10.0/dist/mawid.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@alaaldeen.hammad/mawid@0.10.1/dist/mawid.min.css">
 <div id="cal" style="height: 720px"></div>
 <script type="module">
-  import { create } from 'https://cdn.jsdelivr.net/npm/@alaaldeen.hammad/mawid@0.10.0/dist/mawid.esm.min.js';
+  import { create } from 'https://cdn.jsdelivr.net/npm/@alaaldeen.hammad/mawid@0.10.1/dist/mawid.esm.min.js';
   const cal = create('#cal', { resources: [{ id: 'R1', name: 'Dermatology' }], events: [] });
 </script>
 ```
@@ -94,21 +94,21 @@ After gzip, the minified script is about 49 KB and the stylesheet about 9 KB.
 
 A build machine without access to npm installs Mawid from a file kept in the project. It's the same file npm serves, so the imports are the same.
 
-**1. Get the file:** download `alaaldeen.hammad-mawid-<version>.tgz` from the version's GitHub Release, or run `npm pack @alaaldeen.hammad/mawid@0.10.0` where npm is reachable.
+**1. Get the file:** download `alaaldeen.hammad-mawid-<version>.tgz` from the version's GitHub Release, or run `npm pack @alaaldeen.hammad/mawid@0.10.1` where npm is reachable.
 
 **2. Put it in the project** and commit it there:
 
 ```bash
 mkdir -p vendor
-cp alaaldeen.hammad-mawid-0.10.0.tgz vendor/
-npm install ./vendor/alaaldeen.hammad-mawid-0.10.0.tgz
+cp alaaldeen.hammad-mawid-0.10.1.tgz vendor/
+npm install ./vendor/alaaldeen.hammad-mawid-0.10.1.tgz
 ```
 
 `package.json` then holds:
 
 ```json
 "dependencies": {
-  "@alaaldeen.hammad/mawid": "file:vendor/alaaldeen.hammad-mawid-0.10.0.tgz"
+  "@alaaldeen.hammad/mawid": "file:vendor/alaaldeen.hammad-mawid-0.10.1.tgz"
 }
 ```
 
@@ -116,7 +116,7 @@ npm install ./vendor/alaaldeen.hammad-mawid-0.10.0.tgz
 
 **To upgrade**, put the new file in `vendor/`, delete the old one, and run `npm install ./vendor/<new file>`. Read `CHANGELOG.md` first: before 1.0, a minor version can break things (`stability.md`).
 
-**To move to npm**, replace the `file:` value with a version range, `"^0.10.0"`, delete `vendor/`, and run `npm install`. No import changes.
+**To move to npm**, replace the `file:` value with a version range, `"^0.10.1"`, delete `vendor/`, and run `npm install`. No import changes.
 
 ## Check that it works
 
@@ -124,7 +124,7 @@ npm install ./vendor/alaaldeen.hammad-mawid-0.10.0.tgz
 import { create, version } from '@alaaldeen.hammad/mawid';
 
 const cal = create('#cal', { resources: [{ id: 'R1', name: 'Dermatology' }], events: [] });
-console.log(version, cal.columns().length);   // e.g. '0.10.0' 5: the work week of one clinic
+console.log(version, cal.columns().length);   // e.g. '0.10.1' 5: the work week of one clinic
 ```
 
 If the calendar is blank or looks unstyled, see `troubleshooting.md`.
