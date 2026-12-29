@@ -107,7 +107,8 @@ Browser tests and the bench start their own static server (`scripts/serve.mjs`, 
 - **Types:** `tsc` rejects non-ASCII characters (`−`, `…`) in JSDoc type text (TS1127). `create()` returns its object through a cast, so only `surface.test.js` proves the runtime matches `MawidInstance`.
 - **Docs claims:** check each one in the code before writing it. Three drafts were wrong in Phase 6: the default counting rule, console warnings (`dev` only), and which codes reject rather than throw.
 - **Benchmarks:** a create/destroy node count of +11,556 is GC timing (freed within 1.5 s), not a leak. Check by counting again after a wait.
-- **Release and CI (first release, 0.10.0):**
+- **Release and CI (0.10.0 and 0.10.1):**
+  - A green publish job doesn't show how it logged in to npm. `npm view <package>@<version> _npmUser` and the job's `NODE_AUTH_TOKEN` line do: 0.10.1 used a token, not trusted publishing.
   - npm reads a bare `release/x.tgz` as a GitHub repository. Give it `./release/x.tgz` or a full path. Local checks that use full paths don't show this: test a workflow step with the exact arguments the workflow uses.
   - A tag runs the workflow file of its own commit. Merge a workflow fix before moving the tag; a rerun uses the old file. `gh run rerun <id> --failed` is right only when the cause was a token or a setting.
   - Every job with an `environment` that runs from a tag needs a tag rule in that environment, `github-pages` included.
@@ -116,7 +117,7 @@ Browser tests and the bench start their own static server (`scripts/serve.mjs`, 
 - **Site tests:** VitePress writes `document.title` while it starts. Wait for something drawn after that (the playground's `.cm-content`) before changing page state.
 - **Site styles are global:** VitePress uses plain class names (`.check` is its dark-mode switch). Scope every home page rule under `.land`, and give hidden radio inputs a `position: relative` label, or they widen the page.
 - **Intl ignores everything after `-x-`:** add a calendar or digits to a locale only with `intlTag()` (`src/core/date.js`), never by appending `-u-…`.
-- **The home page must also work on the last release:** `scripts/site-source.mjs` can build it on that library. A workaround in `landing/scenes.js` stays until the release that has the fix.
+- **The home page must also work on the last release:** `scripts/site-source.mjs` can build it on that library. A workaround in `landing/scenes.js` stays until the release that has the fix; the 0.10.0 ones are gone since 0.10.1.
 - **Rare races:** a stress run that passes proves little when the failure is 1 in 160. Force the race in a throwaway test (delay the scripts with `page.route`), and check that it fails without the fix and passes with it.
 - **Two browser runs at once:** start `scripts/serve.mjs` yourself and give each run its own `--output`; otherwise the first run to finish stops the shared server, and each run clears the other's results. Don't rebuild `dist/` while browser tests use it.
 

@@ -7,7 +7,7 @@ Mawid (موعد) is a scheduling component for appointment desks: day, work week
 ## 1. Install
 
 ```bash
-npm install @alaaldeen.hammad/mawid      # before it is on npm: a tarball, see installation.md
+npm install @alaaldeen.hammad/mawid
 ```
 
 ```js norun

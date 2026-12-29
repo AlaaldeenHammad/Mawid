@@ -4,7 +4,7 @@
 
 The owner releases; nothing here runs by itself. Pushing a version tag starts `.github/workflows/release.yml`. It checks everything again, **waits for your approval**, publishes to npm with provenance, then makes the GitHub Release, checks npm and the CDNs, and updates the site.
 
-Part A was done once, for the first public release (0.10.0, 2026-12-27); A3 step 4, trusted publishing, is still to do, just before the next release. Part B is every release.
+Part A was done once, for the first public release (0.10.0, 2026-12-27), except A3 step 4, trusted publishing: 0.10.1 (2026-12-28) was published with a token too. Set it up just before the next release. Part B is every release.
 
 ## A. Once: the public repository and npm
 
@@ -55,7 +55,7 @@ The private repository's history still holds text that must not go public, and i
 | Where | What |
 |---|---|
 | Secrets and variables → Actions | `MAWID_SCAN_TERMS`: the term list, as before (CI's term scan) |
-| Environments → New: `npm` | Required reviewers: you. Deployment branches and tags: tags matching `v*` only. Environment secret `NPM_TOKEN` (A3), for the first release only |
+| Environments → New: `npm` | Required reviewers: you. Deployment branches and tags: tags matching `v*` only. Environment secret `NPM_TOKEN` (A3), only for a release without trusted publishing |
 | Pages → Build and deployment | Source: GitHub Actions. The site is at `https://alaaldeenhammad.github.io/Mawid/` |
 | Environments → `github-pages` (made when Pages is turned on) | Deployment branches and tags: add a **tag** rule `v*` next to `main`. The release deploys the site from the tag; without the rule GitHub refuses it, after npm has already published |
 | Branches → Add rule for `main` | Require a pull request and the CI checks to pass |
@@ -64,12 +64,12 @@ The private repository's history still holds text that must not go public, and i
 ### A3. npm
 
 1. On npmjs.com, with two-factor authentication on: the scope `@alaaldeen.hammad` exists (your user or organization).
-2. **For the first release only**, a granular access token: Packages and scopes, **read and write**, limited to the `@alaaldeen.hammad` scope; expiry **7 days**; "Bypass two-factor authentication" **ticked** (CI can't type a code). It is off by default; check it in the summary before generating the token, because without it npm refuses the publish with a 403. Put it in the `npm` environment as `NPM_TOKEN`. A token can't publish without provenance from your laptop either: `publishConfig.provenance` makes a local `npm publish` fail.
-3. **After the first release**, remove the token at once: delete the `NPM_TOKEN` secret, revoke the token on npmjs.com, and set the package's Publishing access (npmjs.com → the package → Settings) to "Require two-factor authentication and disallow tokens".
+2. **Only until trusted publishing is set up** (step 4), a granular access token: Packages and scopes, **read and write**, limited to the `@alaaldeen.hammad` scope; expiry **7 days**; "Bypass two-factor authentication" **ticked** (CI can't type a code). It is off by default; check it in the summary before generating the token, because without it npm refuses the publish with a 403. Put it in the `npm` environment as `NPM_TOKEN`. A token can't publish without provenance from your laptop either: `publishConfig.provenance` makes a local `npm publish` fail.
+3. **After each release made with a token**, remove it at once: delete the `NPM_TOKEN` secret, revoke the token on npmjs.com, and set the package's Publishing access (npmjs.com → the package → Settings) to "Require two-factor authentication and disallow tokens".
 4. **Just before the next release**, not earlier, set up trusted publishing. npm expires a new configuration that has not published within 2 days; if that happens, delete it and create it again.
    - npmjs.com → the package → Settings → Trusted publishing → GitHub Actions: owner `AlaaldeenHammad`, repository `Mawid`, workflow `release.yml`, environment `npm`.
 
-   From then on the workflow logs in to npm with GitHub's short-lived OIDC identity; no secret exists to leak. Going back to a token is not a plan: npm intends to end direct publishing with tokens that bypass two-factor authentication on 28 February 2027 ([announcement](https://blog.github.com/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/)).
+   From then on the workflow logs in to npm with GitHub's short-lived OIDC identity; no secret exists to leak. After the first release made this way, delete the `NODE_AUTH_TOKEN` line from `.github/workflows/release.yml`. Going back to a token is not a plan: npm intends to end direct publishing with tokens that bypass two-factor authentication on 28 February 2027 ([announcement](https://blog.github.com/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/)).
 
 ## B. Every release
 
@@ -81,7 +81,7 @@ The private repository's history still holds text that must not go public, and i
 
    Set the same number in `src/core/engine.js` (`VERSION`; a contract test checks it). In `CHANGELOG.md`, rename `## [Unreleased]` to `## [x.y.z] - <today>` and add a fresh empty `## [Unreleased]` above it.
 2. **Check locally** on that commit: `node scripts/release.mjs` (every check, the reproducible build, the packed file installed and loaded, e2e in three browsers). It ends with the commands for step 3.
-3. **Merge to `main`**, through a pull request, with CI green. For the first release after 0.10.0, set up trusted publishing now (A3, step 4). Then tag `main` and push the tag:
+3. **Merge to `main`**, through a pull request, with CI green. If trusted publishing isn't set up yet, do it now (A3, step 4). Then tag `main` and push the tag:
 
    ```bash
    git switch main && git pull --ff-only

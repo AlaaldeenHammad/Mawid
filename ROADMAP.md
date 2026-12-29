@@ -1,6 +1,6 @@
 # Mawid roadmap
 
-**Status (2026-12-27):** R0a to R5 are done. R6 (release): **0.10.0, the first public version, is on npm** with provenance, with its GitHub Release and the site; trusted publishing is set up just before the next release (`RELEASING.md`, A3). Open before 1.0: the production pilot, the screen-reader pass with NVDA and VoiceOver (`docs/guide/accessibility-testing.md`), the benchmark on a clinic PC, and moving VitePress to 2.0 when it is stable.
+**Status (2026-12-29):** R0a to R5 are done. R6 (release): **0.10.1 is on npm** with provenance, with its GitHub Release and the site; 0.10.0 (2026-12-27) was the first public version. Both were published with a token: trusted publishing is still to be set up, just before the next release (`RELEASING.md`, A3). Open before 1.0: the production pilot, the screen-reader pass with NVDA and VoiceOver (`docs/guide/accessibility-testing.md`), the benchmark on a clinic PC, and moving VitePress to 2.0 when it is stable.
 
 Mawid is at **0.10.x**: an installable, documented library with the engine, the time-grid views, interaction, the shell UI, data reliability, the site and the framework examples built and tested. The remaining work is proving it in production before 1.0.
 
