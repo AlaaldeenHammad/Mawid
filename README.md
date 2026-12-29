@@ -1,4 +1,9 @@
-# Mawid (موعد)
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AlaaldeenHammad/Mawid/main/site/static/logo-dark.svg">
+    <img src="https://raw.githubusercontent.com/AlaaldeenHammad/Mawid/main/site/static/logo-light.svg" alt="Mawid (موعد)" width="286" height="100">
+  </picture>
+</h1>
 
 **An open-source JavaScript scheduler for appointments and bookings.** Show clinics, meeting rooms, stylists or courts side by side, with slots that know how many bookings they take. Drag to move, stretch to book, and a key for every other action. Arabic and right to left, with Hijri dates. No runtime dependencies, and no framework needed.
 

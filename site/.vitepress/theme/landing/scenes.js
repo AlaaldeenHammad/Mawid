@@ -75,7 +75,7 @@ export const DESKS = [
  */
 export function desk(M, el, desk, look, narrow) {
   const day = comingDay();
-  M.locales.register(desk.locale, { ref: '', ...desk.words });     // no record number; 0.10.0 shows its label even so (fixed after it), and the site may run on 0.10.0
+  M.locales.register(desk.locale, desk.words);
   const cal = M.create(el, {
     ...look, resources: desk.resources, enableMultiMode: true, defaultSelection: () => desk.resources.map((/** @type {any} */ r) => r.id),
     locale: desk.locale, view: 'day', date: day, firstHour: 9, lastHour: Number(desk.hours[1].slice(0, 2)), toolbar: false, slotHeight: desk.id === 'courts' ? 56 : desk.id === 'rooms' ? 44 : 36,
@@ -93,10 +93,9 @@ export const ASKED = ['09:00', '09:30', '11:00', '13:00'];
 
 /** one clinic whose places per slot the visitor sets (@param {any} M @param {HTMLElement} el @param {any} look @param {number} perSlot) */
 export function capacity(M, el, look, perSlot) {
-  M.locales.register('en-x-home', { ref: '' });
   const day = comingDay();
   const cal = M.create(el, {
-    ...look, locale: 'en-x-home', resources: [{ id: 'derm', name: 'Dermatology', slotMinutes: 30, capacity: { perSlot, overbookPerDay: 2, allowOverbook: true } }],
+    ...look, resources: [{ id: 'derm', name: 'Dermatology', slotMinutes: 30, capacity: { perSlot, overbookPerDay: 2, allowOverbook: true } }],
     view: 'day', date: day, firstHour: 9, lastHour: 15, toolbar: false, slotHeight: 46, label: 'Capacity: live example',
     timespans: [{ resourceId: 'derm', start: `${day}T09:00`, end: `${day}T13:00` }, blocked('derm', day, '11:00', '11:30', 'Staff meeting')],
     events: book(day, [['derm', '09:00', 30, 'Lina Haddad'], ['derm', '09:00', 30, 'Omar Saleh'], ['derm', '09:30', 30, 'Maya Chen'], ['derm', '10:30', 30, 'Sami Odeh'], ['derm', '12:00', 30, 'Ana Silva']])
@@ -141,10 +140,8 @@ function week(/** @type {'ar'|'en'} */ lang, /** @type {string[]} */ statuses) {
 
 /** a work week in Arabic or English (@param {any} M @param {HTMLElement} el @param {any} look @param {any} words @param {boolean} narrow) */
 export function arabic(M, el, look, { lang, digits, hijri }, narrow) {
-  const code = lang === 'ar' ? 'ar-jo' : 'en-gb';      // a region code: in 0.10.0 a private one (ar-x-…) writes Gregorian dates for Hijri ones
-  M.locales.register(code, { ...M.locales.pack(lang), ref: '' });
   const cal = M.create(el, {
-    ...look, locale: code, digits, hijri: hijri ? 'secondary' : false, ...week(lang, ['scheduled']), view: narrow ? 'day' : 'workweek',
+    ...look, locale: lang === 'ar' ? 'ar-JO' : 'en-GB', digits, hijri: hijri ? 'secondary' : false, ...week(lang, ['scheduled']), view: narrow ? 'day' : 'workweek',
     resources: [{ id: 'one', name: lang === 'ar' ? 'الجلدية' : 'Dermatology', slotMinutes: 30 }], firstHour: 9, lastHour: 14, slotHeight: 46, toolbar: !narrow,
     label: 'Arabic and English: live example'
   });
@@ -153,9 +150,8 @@ export function arabic(M, el, look, { lang, digits, hijri }, narrow) {
 
 /** a work week that shows the appointment styles (@param {any} M @param {HTMLElement} el @param {any} look @param {string} capsuleTheme @param {boolean} narrow) */
 export function themed(M, el, look, capsuleTheme, narrow) {
-  M.locales.register('en-x-home', { ref: '' });
   const cal = M.create(el, {
-    ...look, locale: 'en-x-home', capsuleTheme, ...week('en', ['scheduled', 'checkedin', 'scheduled', 'noshow']), view: narrow ? 'day' : 'workweek',
+    ...look, capsuleTheme, ...week('en', ['scheduled', 'checkedin', 'scheduled', 'noshow']), view: narrow ? 'day' : 'workweek',
     resources: [{ id: 'one', name: 'Dermatology', slotMinutes: 30 }], firstHour: 9, lastHour: 14, slotHeight: 46, toolbar: false, label: 'Themes: live example'
   });
   return cal;

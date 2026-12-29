@@ -36,6 +36,7 @@ export default defineConfig({
   sitemap: { hostname: SITE, transformItems: sitemapItems },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}icon.svg` }],
+    ['link', { rel: 'apple-touch-icon', href: `${base}apple-touch-icon.png` }],
     ['link', { rel: 'stylesheet', href: `${base}mawid/mawid.min.css` }],
     ...['classic-card', 'transit-line', 'patient-coin'].map(t => ['link', { rel: 'stylesheet', href: `${base}mawid/themes/${t}.min.css` }])
   ],
@@ -58,6 +59,8 @@ export default defineConfig({
     }
   },
   themeConfig: {
+    logo: { light: '/logo-light.svg', dark: '/logo-dark.svg', alt: 'Mawid' },
+    siteTitle: false,
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },
       { text: 'Gallery', link: '/gallery/' },

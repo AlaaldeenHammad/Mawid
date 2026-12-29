@@ -126,7 +126,7 @@ onMounted(() => { touch.value = matchMedia('(pointer: coarse)').matches; });
           <h2>Arabic, right to left, with Hijri dates</h2>
           <p>Mawid is the Arabic word for appointment. The layout, the menus and the arrow keys all mirror, and you can add your own language.</p>
         </div>
-        <BrandWord part="word" />
+        <BrandWord />
       </div>
       <div class="controls">
         <fieldset class="seg">
