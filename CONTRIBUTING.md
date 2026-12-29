@@ -64,7 +64,7 @@ Before sending a change: `npm run check`, `npm run contract`, `npm run size`, `n
 | `tests/contract` | The public surface, the guides, the package contents and a TypeScript consumer |
 | `tests/e2e` | Playwright in Chromium, Firefox and WebKit, with axe |
 | `docs/gallery/` | The gallery: one page per feature, and `demos/*.js`, the code each page runs and shows |
-| `site/` | The documentation site (VitePress): its config, the home page (`.vitepress/theme/landing/`; its calendars are in `scenes.js`), the demo runner and the playground. `static/` holds the icon and the preview image (`npm run --prefix site social` draws it again). Its own `package.json`; it reads `docs/` and loads `dist/` |
+| `site/` | The documentation site (VitePress): its config, the home page (`.vitepress/theme/landing/`; its calendars are in `scenes.js`), the demo runner and the playground. `static/` holds the logo (light and dark), the icons and the preview image (`npm run --prefix site social` draws it again). Its own `package.json`; it reads `docs/` and loads `dist/` |
 | `bench/` | The benchmark harness, its results, and `budgets.json` for the CI smoke run (`docs/guide/performance.md`) |
 | `scripts/` | `build.mjs`, `size.mjs`, `serve.mjs`, `scan-terms.mjs`; for releases `release.mjs`, `reproducible.mjs`, `verify-published.mjs`, `release-notes.mjs`; for the site `site-source.mjs` |
 | `.github/workflows/site.yml` | Publishes the site between releases, started by hand (`RELEASING.md`, part C) |

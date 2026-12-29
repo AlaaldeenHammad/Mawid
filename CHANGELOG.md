@@ -4,6 +4,9 @@ All notable changes to Mawid. Format: [Keep a Changelog](https://keepachangelog.
 
 ## [Unreleased]
 
+### Site and tooling
+- **Mawid has a logo:** a grid of slots next to the name in Arabic and English. It is on the README, the site (light and dark), the showcase, the browser tab, phone home screens and the social preview image.
+
 ## [0.10.1] - 2026-12-28
 
 Fixes for references, Hijri dates and language codes. Nothing to change in a host's code, unless it registered a regional or private code and relied on getting English for the strings it left out.

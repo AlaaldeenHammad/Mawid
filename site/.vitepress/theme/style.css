@@ -35,6 +35,4 @@
   --vp-c-danger-1: #F5907F;
 }
 .vp-doc :is(h1, h2, h3) { font-family: var(--font-display); font-weight: 500; }
-.VPNavBarTitle .title { gap: 9px; font-family: var(--font-display); font-weight: 600; font-size: 18px; }
-.brand-mark { color: var(--vp-c-brand-1); flex: none; }
-.VPNavBarTitle .brand-word { height: 17px; width: auto; color: var(--vp-c-text-2); flex: none; }
+:root { --vp-nav-logo-height: 38px; }

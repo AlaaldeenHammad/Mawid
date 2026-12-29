@@ -2,9 +2,9 @@
 /**
  * Mawid site: copies the BUILT package into the site before VitePress runs.
  *
- *   public/               ← static/         (the icon and the social preview image)
+ *   public/               ← static/         (the logo, the icons and the social preview image)
  *   public/mawid/        ← ../dist          (the demos and the playground load it)
- *   public/showcase/     ← the showcase page, its synthetic data, and ../dist next to it,
+ *   public/showcase/     ← the showcase page, its synthetic data, its icon, and ../dist next to it,
  *                          with the same relative paths as in the repository
  *
  * Run `npm run build` in the repository first (`npm run site:build` there does both).
@@ -27,5 +27,5 @@ mkdirSync(pub, { recursive: true });
 cpSync(at('./static/'), pub, { recursive: true });
 cpSync(dist, pub + 'mawid', { recursive: true });
 cpSync(dist, pub + 'showcase/dist', { recursive: true });
-for (const f of ['mockups/index.html', 'mockups/showcase-data.js', 'fixtures/synthetic.js', 'fixtures/fake-provider.js']) cpSync(at('../' + f), pub + 'showcase/' + f);
+for (const f of ['mockups/index.html', 'mockups/showcase-data.js', 'fixtures/synthetic.js', 'fixtures/fake-provider.js', 'site/static/icon.svg']) cpSync(at('../' + f), pub + 'showcase/' + f);
 console.log('prepare: dist/ and the showcase copied into public/');
