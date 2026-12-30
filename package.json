@@ -24,6 +24,11 @@
     "zero-dependency"
   ],
   "author": "Alaaldeen Hammad",
+  "contributors": [
+    {
+      "name": "Electronic Health Solutions (EHS)"
+    }
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/AlaaldeenHammad/Mawid.git"

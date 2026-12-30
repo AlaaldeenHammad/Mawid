@@ -20,7 +20,7 @@
  *
  * @module mawid/interaction
  * @author Alaaldeen Hammad
- * @copyright 2026 Alaaldeen Hammad
+ * @copyright 2026 Electronic Health Solutions (EHS) and Alaaldeen Hammad
  * @license Apache-2.0
  */
 import * as D from '../core/date.js';

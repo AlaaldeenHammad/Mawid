@@ -7,7 +7,7 @@ Read `docs/principles.md` first: keep familiar workflows familiar, and keep the 
 - **No runtime dependencies.** Dev tools only.
 - **Narrow changes.** One concern per change, with no unrelated refactoring.
 - **Plain JavaScript with JSDoc** and `// @ts-check`. The types are generated from the JSDoc.
-- **A header on every file:** `@author`, `@copyright 2026 Alaaldeen Hammad`, `@license Apache-2.0`.
+- **A header on every file:** `@author`, `@copyright 2026 Alaaldeen Hammad`, `@license Apache-2.0`. In `src/`, which ships in the package, the copyright line is `@copyright 2026 Electronic Health Solutions (EHS) and Alaaldeen Hammad`.
 - **Synthetic data only** (`fixtures/`). Never real patient data, tokens or passwords, in code, tests, docs or logs.
 - **The public API is frozen** (`docs/guide/stability.md`). A change to it needs a CHANGELOG entry, and a break waits for the right release.
 - **Docs are part of the change.** A new option, event or error code goes into its guide; the contract tests fail until it does.

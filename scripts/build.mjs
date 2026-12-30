@@ -23,7 +23,7 @@ const root = new URL('..', import.meta.url).pathname;
 const dist = join(root, 'dist');
 const types = join(root, 'types');
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-const banner = `/*! Mawid ${pkg.version} | (c) 2026 Alaaldeen Hammad | Apache-2.0 */`;
+const banner = `/*! Mawid ${pkg.version} | (c) 2026 Electronic Health Solutions (EHS) and Alaaldeen Hammad | Apache-2.0 */`;
 
 rmSync(dist, { recursive: true, force: true });
 rmSync(types, { recursive: true, force: true });

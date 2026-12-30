@@ -4,6 +4,9 @@ All notable changes to Mawid. Format: [Keep a Changelog](https://keepachangelog.
 
 ## [Unreleased]
 
+### Changed
+- **Copyright notice:** it now names Electronic Health Solutions (EHS) and Alaaldeen Hammad, in `LICENSE`, `NOTICE`, the package and the built files. The licence is still Apache-2.0, with the same terms.
+
 ### Site and tooling
 - **Mawid has a logo:** a grid of slots next to the name in Arabic and English. It is on the README, the site (light and dark), the showcase, the browser tab, phone home screens and the social preview image.
 

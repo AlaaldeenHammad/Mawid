@@ -10,7 +10,7 @@
  * - Timeout `ui.toastMs` (4 s; 6 s with an action button); 0 keeps it until dismissed.
  *
  * @author Alaaldeen Hammad
- * @copyright 2026 Alaaldeen Hammad
+ * @copyright 2026 Electronic Health Solutions (EHS) and Alaaldeen Hammad
  * @license Apache-2.0
  */
 import { esc } from '../render/dom.js';
