@@ -4,6 +4,10 @@ All notable changes to Mawid. Format: [Keep a Changelog](https://keepachangelog.
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-30
+
+The copyright notice names Electronic Health Solutions (EHS) and Alaaldeen Hammad. Nothing in the library behaves differently from 0.10.1.
+
 ### Changed
 - **Copyright notice:** it now names Electronic Health Solutions (EHS) and Alaaldeen Hammad, in `LICENSE`, `NOTICE`, the package and the built files. The licence is still Apache-2.0, with the same terms.
 

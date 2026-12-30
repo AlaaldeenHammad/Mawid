@@ -1,6 +1,6 @@
 {
   "name": "@alaaldeen.hammad/mawid",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "description": "Open-source JavaScript scheduler for appointments and bookings: resources side by side, capacity per slot, drag and drop, Arabic and RTL. No dependencies.",
   "keywords": [
     "scheduler",
