@@ -10,7 +10,7 @@
  *
  * @module mawid/core/events
  * @author Alaaldeen Hammad
- * @copyright 2026 Alaaldeen Hammad
+ * @copyright 2026 Electronic Health Solutions (EHS) and Alaaldeen Hammad
  * @license Apache-2.0
  */
 

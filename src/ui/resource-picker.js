@@ -20,7 +20,7 @@
  * Styles: src/styles/resource-picker.css (mw- tokens). The mockups keep a frozen classic copy.
  *
  * @author Alaaldeen Hammad
- * @copyright 2026 Alaaldeen Hammad
+ * @copyright 2026 Electronic Health Solutions (EHS) and Alaaldeen Hammad
  * @license Apache-2.0
  */
 import { setHTML } from '../render/dom.js';

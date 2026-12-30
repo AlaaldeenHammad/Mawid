@@ -88,7 +88,7 @@ export default defineConfig({
     socialLinks: [{ icon: 'github', link: REPO, ariaLabel: 'GitHub' }, { icon: 'npm', link: NPM, ariaLabel: 'npm' }],
     search: { provider: 'local' },
     outline: { level: [2, 3] },
-    footer: { message: 'Apache-2.0', copyright: 'Copyright 2026 Alaaldeen Hammad' }
+    footer: { message: 'Apache-2.0', copyright: 'Copyright 2026 Electronic Health Solutions (EHS) and Alaaldeen Hammad' }
   },
   vite: {
     publicDir: here('../public'),

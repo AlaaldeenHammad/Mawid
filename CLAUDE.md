@@ -31,6 +31,6 @@ Questions and comments are never approval. Never start the next phase until the 
 
 ## Conventions
 
-- **File headers:** every file has `@author Alaaldeen Hammad`, `@copyright 2026 Alaaldeen Hammad` and `@license Apache-2.0`.
+- **File headers:** every file has `@author Alaaldeen Hammad`, `@copyright 2026 Alaaldeen Hammad` and `@license Apache-2.0`. In `src/`, which ships in the package, the copyright line is `@copyright 2026 Electronic Health Solutions (EHS) and Alaaldeen Hammad`.
 - **JSDoc:** use it on exported functions (`**TITLE**`, `@param`, `@return`, `@author`), with `// @ts-check`.
 - **Changes:** keep them narrow. Add no runtime dependencies, and do no unrelated refactoring. After a change, run the relevant checks (`npm run check`, `npm run contract`, build, size, scan, e2e) and report the real results.

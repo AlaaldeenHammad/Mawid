@@ -80,4 +80,4 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md): the layout of the repository, the comm
 
 ## Licence
 
-[Apache-2.0](LICENSE). Copyright 2026 Alaaldeen Hammad.
+[Apache-2.0](LICENSE). Copyright 2026 Electronic Health Solutions (EHS) and Alaaldeen Hammad.

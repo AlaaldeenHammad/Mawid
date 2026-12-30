@@ -15,7 +15,7 @@
  * (pressing "Next" redraws the title but keeps focus on "Next").
  *
  * @author Alaaldeen Hammad
- * @copyright 2026 Alaaldeen Hammad
+ * @copyright 2026 Electronic Health Solutions (EHS) and Alaaldeen Hammad
  * @license Apache-2.0
  */
 import * as D from '../core/date.js';
