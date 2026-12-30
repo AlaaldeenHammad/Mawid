@@ -12,7 +12,7 @@ The types (`MawidOptions`, `MawidInstance`, `MawidEngine`, `Provider`, `MawidEve
 |---|---|
 | `create(container, options)` | Mounts a calendar in an element (or a selector) and returns the instance |
 | `createEngine(options)` | The headless core: data, rules, navigation and events, without any DOM |
-| `version` | The library version, e.g. `'0.10.1'` |
+| `version` | The library version, e.g. `'0.10.2'` |
 | `MawidError`, `CODES` | The error class (`err.code`, `err.details`) and the stable codes (`errors.md`) |
 | `date` | Wall-time helpers: `parse`, `toWall`, `toWallString`, `dayKey`, `add`, `startOf`, `diff`, `isSameDay`, `weekday`, `minutesOfDay`, `format`, `hijri` |
 | `layout` | Capacity and packing: `rulesFor`, `usageAt`, `check`, `nearestFree`, `pack`, `slotAt` |
